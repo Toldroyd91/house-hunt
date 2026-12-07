@@ -2,213 +2,260 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>S74 House Hunt</title>
+<meta name="theme-color" content="#f4f4f1">
+<title>House hunt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a family's own house-hunting kit — friendly, quick, a bit cheeky, never salesy.
-   IDEA: the estate agent's For Sale board — red-and-white boards, slapped stamps, big condensed prices.
-   PICTURE: the listing photos themselves, full width; a drawn house of the right type when a photo can't load.
-   COLOUR and TYPE: Yorkshire stone ground, gritstone ink, brick red boards, slate. Barlow + Barlow Condensed.
-   LAYOUT: top bar, tabs (Swipe, Browse, Shortlist, Map), one big card or a photo grid, details in a sheet. */
-:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#141619);--card:light-dark(#fffdf8,#1d2024);--ink:light-dark(#211f1b,#eeeae1);--mute:light-dark(#6a655b,#a39e94);--line:light-dark(#dcd4c4,#32363c);--brick:#c0392b;--brickd:light-dark(#9e2c20,#ff806b);--slate:light-dark(#38505f,#93b6cb);--good:light-dark(#1d7349,#62d39c);--warn:light-dark(#a3531a,#f2a465);--chip:light-dark(#ebe4d5,#292d33)}
+/* Concept: a private viewing book. Photographs carry the page; type and colour stay quiet around them.
+   Palette: cool paper, deep slate ink, moorland green for likes and matches, ochre for warnings.
+   Type: Schibsted Grotesk only. Prices large and calm, labels in plain sentence case. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f4f1,#14181b);--card:light-dark(#ffffff,#1c2125);--ink:light-dark(#1f2a30,#e8ecea);--mute:light-dark(#687379,#9aa5aa);
+ --line:light-dark(#dfe2dd,#2c3338);--soft:light-dark(#ebedea,#242a2f);--green:light-dark(#2e5c4f,#86c2ad);--greenbg:light-dark(#e3ede8,#1f3029);
+ --ochre:light-dark(#9a6417,#e0a85a);--ochrebg:light-dark(#f6ecdc,#33291b);--shadow:0 1px 2px rgba(20,30,35,.06),0 8px 24px -12px rgba(20,30,35,.18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0}
-button,input,select{font:inherit;color:inherit}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
-a{color:var(--slate)}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(3.5vw,12px)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.mute{color:var(--mute)}
+.small{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
-.logo{display:flex;align-items:center;gap:8px;font-family:'Barlow Condensed';font-weight:800;font-size:22px;white-space:nowrap}
-.logo i{display:inline-grid;place-items:center;background:var(--brick);color:#fff;font-style:normal;padding:2px 7px 1px;border-radius:3px;font-size:15px}
-.count{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
-.fbtn{min-height:42px;padding:6px 14px;border-radius:21px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap}
-.tabs{display:flex;gap:2px;padding-bottom:8px;overflow-x:auto}
-.tabs button{flex:none;min-height:40px;padding:6px 8px;font-size:15px;border:0;border-radius:20px;background:none;font-weight:600;color:var(--mute)}
-.tabs button[aria-selected=true]{background:var(--chip);color:var(--ink)}
-.tabs b{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--brick);color:#fff;font-size:12px;line-height:20px}
-@media(max-width:420px){.count{display:none}.logo{margin-right:auto}}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);padding-top:env(safe-area-inset-top)}
+.top .row{display:flex;align-items:center;gap:12px;height:56px}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.02em}
+.brand span{font-weight:400;color:var(--mute)}
+.fbtn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
+.fbtn svg{width:16px;height:16px}
+.tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:10px 0 12px;font-size:15px;font-weight:500;color:var(--mute);position:relative}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+.tabs i{font-style:normal;font-size:13px;margin-left:5px;color:var(--mute)}
+.tabs .hot i{color:var(--green);font-weight:600}
 </style>
-<header class="bar">
-  <div class="wrap">
-    <div class="logo"><i>FOR SALE</i>S74 house hunt</div>
-    <span class="count" id="count"></span>
-    <button class="fbtn" id="openF" type="button">Filters</button>
+<header class="top">
+  <div class="wrap row">
+    <div class="brand">House hunt <span id="who"></span></div>
+    <button class="fbtn" id="openF" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>Filter</button>
   </div>
-  <div class="wrap tabs" role="tablist" id="tabs">
-    <button role="tab" data-v="swipe" aria-selected="true">Swipe</button>
-    <button role="tab" data-v="matches" aria-selected="false" id="tabm" hidden>Matches<b id="nmatch">0</b></button>
-    <button role="tab" data-v="stars" aria-selected="false">Liked<b id="nstar">0</b></button>
+  <nav class="wrap tabs" id="tabs" role="tablist">
+    <button role="tab" data-v="swipe" aria-selected="true">Discover</button>
+    <button role="tab" data-v="matches" aria-selected="false" id="tabm" hidden>Matches<i id="nmatch">0</i></button>
+    <button role="tab" data-v="stars" aria-selected="false">Liked<i id="nstar">0</i></button>
     <button role="tab" data-v="browse" aria-selected="false">All</button>
     <button role="tab" data-v="map" aria-selected="false">Map</button>
-  </div>
+  </nav>
 </header>
 
 <style>
-.ph{position:relative;aspect-ratio:4/3;background:var(--chip);overflow:hidden}
-.ph img,.ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ph .pn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:2px 8px;border-radius:10px}
-.ph .tl{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
-.tl span{background:#fff;color:#211f1b;font-size:13px;font-weight:700;padding:3px 8px;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.tl .r{background:var(--brick);color:#fff}
-.price{font-family:'Barlow Condensed';font-weight:800;font-size:34px;line-height:1;white-space:nowrap}
-.q{font-size:13px;color:var(--mute)}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pills span{font-size:13px;font-weight:600;padding:3px 9px;border-radius:12px;background:var(--chip);white-space:nowrap}
-.pills .g{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
-.pills .w{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
-.pills .b{background:color-mix(in srgb,var(--brick) 16%,transparent);color:var(--brickd)}
-.small{font-size:14px;color:var(--mute);margin:0}
-.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+.news{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 0 0}
+.news::-webkit-scrollbar{display:none}
+.news button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 13px;font-size:14px;font-weight:500}
+.news button b{font-weight:700}
+.news .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px}
 </style>
 
 <style>
-#swipe{padding:14px max(3.5vw,12px) 30px}
-.deck{position:relative;max-width:520px;margin:0 auto}
-.sc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);touch-action:pan-y;user-select:none;transition:transform .25s ease}
+.ph{position:relative;overflow:hidden;background:var(--soft)}
+.ph img,.ph>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.94);color:#1f2a30}
+.tag.g{background:#2e5c4f;color:#fff}.tag.o{background:#9a6417;color:#fff}.tag.k{background:#1f2a30;color:#fff}
+.tags{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.price{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
+.facts{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:2px;font-size:14.5px;color:var(--mute)}
+.facts span{white-space:nowrap}
+.verdict{font-size:14.5px;font-weight:500}
+.v-g{color:var(--green)}.v-o{color:var(--ochre)}.v-n{color:var(--mute)}
+</style>
+
+<style>
+#swipe{padding:0 0 40px}
+.deck{max-width:480px;margin:16px auto 0;position:relative}
+.sc{position:relative;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s}
 .sc.drag{transition:none}
-.sc .body{padding:14px 16px 16px;display:grid;gap:8px}
-.sc .ad{font-weight:600;font-size:17px}
-.sc .meta{color:var(--mute);font-size:15px}
-.tap{position:absolute;top:0;bottom:0;width:35%;background:none;border:0}
+.sc .ph{aspect-ratio:4/5;max-height:calc(100svh - 330px);min-height:300px;width:100%}
+.sc .shade{position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(to top,rgba(10,16,20,.86),rgba(10,16,20,.5) 45%,transparent);pointer-events:none}
+.sc .over{position:absolute;left:18px;right:18px;bottom:16px;color:#fff;pointer-events:none}
+.sc .over .price{font-size:34px}
+.sc .over .ad{font-size:16px;margin-top:4px;opacity:.95}
+.sc .over .facts{color:rgba(255,255,255,.82);margin-top:6px}
+.bars{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.4)}.bars i.on{background:#fff}
+.sc .tags{top:20px}
+.tap{position:absolute;top:0;bottom:30%;width:38%;border:0;background:none;z-index:2}
 .tap.l{left:0}.tap.r{right:0}
-.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:4px}
-.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}.dots i.on{background:#fff}
-.stamp{position:absolute;top:18%;left:50%;z-index:3;padding:6px 16px;border:5px solid currentColor;border-radius:6px;font-family:'Barlow Condensed';font-weight:800;font-size:38px;white-space:nowrap;background:rgba(255,253,248,.93);opacity:0;transform:translateX(-50%) rotate(-12deg) scale(1.4);pointer-events:none}
-.stamp.yes{color:var(--brick)}.stamp.no{color:#55606a;transform:translateX(-50%) rotate(10deg) scale(1.4)}
-.stamp.show{opacity:1;transform:translateX(-50%) rotate(-12deg) scale(1);transition:all .18s cubic-bezier(.3,1.6,.6,1)}
-.stamp.no.show{transform:translateX(-50%) rotate(10deg) scale(1)}
-.acts{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:10px;max-width:520px;margin:14px auto 0}
-.acts button{min-height:56px;border-radius:28px;font-weight:700;font-size:16px;border:2px solid var(--ink);background:var(--card)}
-.acts .yes{background:var(--brick);border-color:var(--brick);color:#fff}
-.hint{text-align:center;color:var(--mute);font-size:14px;margin:10px auto 0;max-width:520px}
-.done{max-width:520px;margin:30px auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 20px}
-.done h2{font-size:30px;margin-bottom:6px}
-.done button{margin-top:14px;min-height:48px;padding:8px 20px;border-radius:24px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
-.phnote{margin:12px auto 0;max-width:520px;font-size:14px;background:var(--chip);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.lbl{position:absolute;top:28px;z-index:4;padding:6px 14px;border-radius:8px;font-weight:700;font-size:20px;color:#fff;opacity:0;transition:opacity .1s}
+.lbl.yes{left:18px;background:#2e5c4f}.lbl.no{right:18px;background:#1f2a30}
+.match{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;background:rgba(20,46,38,.82);color:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.match.on{opacity:1}
+.match b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em}
+.under{padding:16px 2px 0;display:grid;gap:6px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.acts button{height:54px;border-radius:27px;font-weight:600;font-size:16px;border:1px solid var(--line);background:var(--card)}
+.acts .yes{background:var(--green);border-color:var(--green);color:#fff}
+.more{display:block;margin:12px auto 0;border:0;background:none;color:var(--mute);font-size:14.5px;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.empty{max-width:480px;margin:28px auto;text-align:center;padding:36px 22px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+.empty h2{font-size:24px;margin-bottom:6px}
+.empty button{margin-top:16px;height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 </style>
 <main>
-<p class="phnote wrap" id="phnote" hidden>Listing photos can't load inside this Claude preview, so you're seeing a drawing of each house type. Real photos show in the full version once it’s published, and on every listing through the site buttons.</p>
-<section id="swipe" class="view"></section>
+<div class="wrap" id="newsbar"></div>
+<section id="swipe" class="wrap view"></section>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;padding:14px 0 10px}
-.gc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column}
-.gc .body{padding:10px 12px 12px;display:grid;gap:5px}
-.gc .price{font-size:28px}
-.gc .ad{font-weight:600;font-size:15px}
-.gc .meta{font-size:14px;color:var(--mute)}
-.gc.st{outline:3px solid var(--brick)}
-.sortrow{display:flex;gap:10px;align-items:center;padding-top:14px;flex-wrap:wrap}
-.sortrow select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 10px;font-size:16px}
-.more{display:block;margin:6px auto 30px;min-height:48px;padding:10px 24px;border-radius:24px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px 18px;padding:16px 0 30px}
+.gc{all:unset;display:block;cursor:pointer;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.gc:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.gc .ph{aspect-ratio:3/2}
+.gc .b{padding:12px 14px 14px;display:grid;gap:4px}
+.gc .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gc .price{font-size:24px}
+.gc .pm{font-size:14px;color:var(--mute);white-space:nowrap}
+.gc .ad{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc.gone .ph{filter:grayscale(1) opacity(.6)}
+.bar2{display:flex;align-items:center;gap:10px;padding-top:16px;flex-wrap:wrap}
+.bar2 select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
+.bar2 .grow{flex:1}
+.ghost{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:14.5px}
+.loadmore{display:block;margin:0 auto 30px;height:46px;padding:0 22px;border-radius:23px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.sel{position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;border-radius:15px;border:2px solid #fff;background:rgba(0,0,0,.25)}
+.sel[aria-pressed=true]{background:var(--green);border-color:var(--green)}
+.sel[aria-pressed=true]::after{content:"";display:block;width:8px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(9px,4px) rotate(45deg)}
+.countdown{margin-top:16px;padding:16px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.countdown b{grid-row:span 2;font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1}
 </style>
 <section id="browse" class="wrap view" hidden></section>
 <section id="matches" class="wrap view" hidden></section>
 <section id="stars" class="wrap view" hidden></section>
 
 <style>
-#map .fig{position:relative;aspect-ratio:1/1;max-height:78vh;margin:14px auto 30px;max-width:760px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#map .fig{position:relative;aspect-ratio:1/1;max-height:76vh;margin:16px auto 30px;max-width:760px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
 #map svg{position:absolute;inset:0;width:100%;height:100%}
-#map .key{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap}
-.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-#map circle.h{cursor:pointer}
+#map .key{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 </style>
 <section id="map" class="wrap view" hidden>
-  <div class="fig"><svg id="msvg" role="img" aria-label="Houses plotted by distance from Hoyland. Tap a dot to open it."></svg>
-  <div class="key"><span><i style="background:var(--good)"></i>Good price</span><span><i style="background:var(--slate)"></i>Fair</span><span><i style="background:var(--warn)"></i>Pricey</span><span><i style="background:var(--brick)"></i>Shortlisted</span></div></div>
+  <div class="fig"><svg id="msvg" role="img" aria-label="Houses plotted around Hoyland. Tap a dot to open it."></svg>
+  <div class="key"><span><i style="background:var(--green)"></i>Good price</span><span><i style="background:var(--mute)"></i>Fair</span><span><i style="background:var(--ochre)"></i>High</span><span><i style="background:var(--ink)"></i>Liked</span></div></div>
 </section>
 </main>
 
 <style>
-.sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(10,10,10,.5)}
+.sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(12,18,22,.45)}
 .sheet.open{display:block}
-.sheet .in{position:absolute;inset:auto 0 0 0;max-height:94vh;overflow-y:auto;background:var(--bg);border-radius:16px 16px 0 0;padding-bottom:24px;animation:up .22s ease}
-@media(min-width:900px){.sheet .in{inset:3vh auto 3vh 50%;width:760px;transform:translateX(-50%);border-radius:16px}}
-@keyframes up{from{transform:translateY(30px);opacity:.4}}
-.shd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
-.shd h2{font-size:26px}
-.x{min-width:44px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:20px}
-.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px}
-.gal>div{flex:0 0 100%;scroll-snap-align:center}
-.galnav{display:flex;justify-content:space-between;padding:6px 14px 0;color:var(--mute);font-size:14px;align-items:center}
-.galnav button{min-width:48px;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:20px}
-.sec{padding:12px 16px 0;display:grid;gap:10px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.box h3{font-size:22px;margin-bottom:6px}
-.offer{border:2px dashed var(--brick)}
-.offer .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
-.offer .nums div{background:var(--chip);border-radius:8px;padding:8px 10px}
-.offer .nums b{display:block;font-family:'Barlow Condensed';font-size:28px;line-height:1.05;white-space:nowrap}
-.offer .nums span{font-size:13px;color:var(--mute)}
-dl.f{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:15px}
-dl.f dt{color:var(--mute)}dl.f dd{margin:0}
-.sold{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
-.sold li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}
-.sold b{white-space:nowrap}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
-.btns a,.btns button{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:23px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600;color:var(--ink)}
-.btns .pri{background:var(--brick);border-color:var(--brick);color:#fff}
+.sheet .in{position:absolute;inset:auto 0 0 0;max-height:94vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding-bottom:calc(28px + env(safe-area-inset-bottom));animation:up .24s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:900px){.sheet .in{inset:4vh auto 4vh 50%;width:780px;transform:translateX(-50%);border-radius:18px}}
+@keyframes up{from{transform:translateY(24px);opacity:.5}}
+.shd{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px)}
+.shd h2{font-size:18px;flex:1}
+.x{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.x svg{width:14px;height:14px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal>.ph{flex:0 0 100%;aspect-ratio:3/2;scroll-snap-align:center}
+.galn{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 0;font-size:14px;color:var(--mute)}
+.galn button{width:40px;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.dhead{padding:16px 16px 4px;display:grid;gap:4px}
+.dhead .price{font-size:34px}
+.sec{margin:14px 16px 0;padding:16px;border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.sec h3{font-size:17px;margin-bottom:8px}
+.sec p{margin:0 0 6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.rows{list-style:none;margin:8px 0 0;padding:0}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.rows li b{font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{padding:12px;border-radius:10px;background:var(--soft)}
+.stat b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.stat span{font-size:13.5px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 16px 0}
+.btns a,.btns button{display:inline-flex;align-items:center;height:46px;padding:0 18px;border-radius:23px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600;font-size:15px}
+.btns .pri{background:var(--green);border-color:var(--green);color:#fff}
+.score{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:center;font-size:15px}
+.score .hd{font-size:13px;color:var(--mute)}
+.dots5{display:flex;gap:4px}
+.dots5 button{width:28px;height:28px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:600;color:var(--mute)}
+.dots5 button.on{background:var(--green);border-color:var(--green);color:#fff}
+.theirs{font-size:14px;color:var(--mute);min-width:56px;text-align:right}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.inrow input,.inrow select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.inrow input{flex:1;min-width:140px}
+.pri2{height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.cmp{width:100%;border-collapse:collapse;font-size:14.5px}
+.cmp th,.cmp td{padding:9px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead td{border-top:0}
+.cmp th{color:var(--mute);font-weight:500;white-space:nowrap}
+.cmp .ph{aspect-ratio:3/2;border-radius:8px}
 </style>
-<style>
-.who{display:grid;gap:12px;padding:20px 16px 28px;text-align:center}
-.who h2{font-size:34px}
-.who .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.who .two button{min-height:96px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-family:'Barlow Condensed';font-weight:800;font-size:34px}
-.who .two button:first-child{background:var(--brick);border-color:var(--brick);color:#fff}
-.syncline{font-size:14px;color:var(--mute);padding:12px 16px 0}
-.syncline button{border:0;background:none;color:var(--slate);text-decoration:underline;padding:6px 4px;min-height:36px}
-.tl .m{background:#1d7349;color:#fff}
-</style>
-<div class="sheet" id="whosheet" role="dialog" aria-modal="true" aria-labelledby="whot"><div class="in"><div class="who"><h2 id="whot">Who's swiping?</h2><p class="small">Pick once on this phone. Both your likes stay in sync, and any house you both like shows up in Matches.</p><div class="two"><button type="button" data-who="Tom">Tom</button><button type="button" data-who="Laura">Laura</button></div></div></div></div>
 <div class="sheet" id="det" role="dialog" aria-modal="true" aria-labelledby="dtitle"><div class="in" id="detin"></div></div>
+<div class="sheet" id="cmpS" role="dialog" aria-modal="true" aria-labelledby="ctitle"><div class="in" id="cmpin"></div></div>
 
 <style>
-.fsec{padding:14px 16px 0}
-.lab{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
-.big{font-family:'Barlow Condensed';font-size:42px;font-weight:800;color:var(--brickd);line-height:1}
-input[type=range]{width:100%;accent-color:var(--brick);height:34px}
+.fs{padding:16px 16px 0}
+.lab{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.big{font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1}
+input[type=range]{width:100%;accent-color:var(--green);height:32px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:42px;padding:6px 14px;border-radius:21px;border:1px solid var(--line);background:var(--chip)}
+.chips button{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:15px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.fsec select,.fsec input[type=search]{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
-.fgo{position:sticky;bottom:0;padding:14px 16px;background:var(--bg);display:flex;gap:10px}
-.fgo button{flex:1;min-height:52px;border-radius:26px;font-weight:700;border:1px solid var(--ink);background:var(--card)}
-.fgo .pri{background:var(--brick);border-color:var(--brick);color:#fff}
-.note{font-size:14px;color:var(--mute);padding:14px 16px 0}
-.note summary{font-weight:600;color:var(--ink);min-height:32px;cursor:pointer}
+.fs select,.fs input[type=search],.fs input[type=number]{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgo{position:sticky;bottom:0;display:flex;gap:10px;padding:16px;background:var(--bg)}
+.fgo button{flex:1;height:52px;border-radius:26px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.fgo .pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+details.how{margin:18px 16px 0;font-size:14.5px;color:var(--mute)}
+details.how summary{color:var(--ink);font-weight:600;cursor:pointer;padding:6px 0}
+.sync{font-size:14px;color:var(--mute);padding:14px 16px 0}
+.sync button{border:0;background:none;text-decoration:underline;padding:4px;color:var(--ink)}
 </style>
 <div class="sheet" id="filt" role="dialog" aria-modal="true" aria-labelledby="ftitle"><div class="in">
-  <div class="shd"><h2 id="ftitle">What are we after?</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
-  <div class="syncline" id="syncline"></div>
-  <div class="fsec"><label class="lab" for="rad">How far from Hoyland</label><div class="big"><span id="radv">5</span> miles</div><input id="rad" type="range" min="1" max="6.5" step="0.5" value="5"></div>
-  <div class="fsec"><span class="lab">Bedrooms</span><div class="chips" id="fbeds"></div></div>
-  <div class="fsec"><span class="lab">House type</span><div class="chips" id="ftypes"></div></div>
-  <div class="fsec"><label class="lab" for="maxp">Top budget</label><select id="maxp"></select></div>
-  <div class="fsec"><span class="lab">Only show</span><div class="chips" id="fopts"></div></div>
-  <div class="fsec"><label class="lab" for="q">Street, village or agent</label><input id="q" type="search" placeholder="e.g. Elsecar, Birdwell, Haybrook"></div>
-  <details class="note"><summary>How the numbers work</summary>
-    <p><b>Distance</b> is a straight line from the middle of Hoyland. Past about 5.5 miles the list thins out, because the sites measure from the edge of S74.</p>
-    <p><b>Days listed</b> is the earliest date any site shows. Agents sometimes re-list a house so it looks new.</p>
-    <p><b>Price check.</b> For detached houses it uses real sold prices (Land Registry, via Rightmove) of detached homes with the same bedrooms that sold within 1.5 to 4 miles in the last year. For other types there isn't enough sold data yet, so it compares with similar homes for sale nearby. Neither can see condition, plot size or extensions, so treat it as a guide, not a valuation.</p>
-    <p><b>Offer guide.</b> It starts 3% under asking for a new listing, rising to 9% for one listed 6+ months. It adds 1% if the price has already been cut, and up to 3% if priced well above the comparison (less if it's already cheap). "Settle near" is halfway back to the asking price. New builds get a smaller figure because developers prefer to add extras. It's a rule of thumb, not advice.</p>
-    <p><b>Which site to use?</b> It doesn't matter. Every house on more than one site had the same price on each, and offers go to the agent, not the website.</p>
-    <p>Listings checked Sunday 6 December 2026. Your shortlist and passes are saved on this phone only.</p>
+  <div class="shd"><h2 id="ftitle">Filter</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <div class="sync" id="syncline"></div>
+  <div class="fs"><label class="lab" for="rad">Distance from Hoyland</label><div class="big num"><span id="radv">5</span> miles</div><input id="rad" type="range" min="1" max="6.5" step="0.5"></div>
+  <div class="fs"><span class="lab">Bedrooms</span><div class="chips" id="fbeds"></div></div>
+  <div class="fs"><span class="lab">Type</span><div class="chips" id="ftypes"></div></div>
+  <div class="fs grid2"><div><label class="lab" for="maxp">Top price</label><select id="maxp"></select></div><div><label class="lab" for="maxm">Top monthly</label><select id="maxm"></select></div></div>
+  <div class="fs"><span class="lab">Only show</span><div class="chips" id="fopts"></div></div>
+  <div class="fs"><label class="lab" for="q">Street, village or agent</label><input id="q" type="search" placeholder="Elsecar, Birdwell, Haybrook…"></div>
+  <div class="fs"><span class="lab">Your mortgage</span>
+    <div class="grid2"><div><label class="small mute" for="dep">Deposit</label><select id="dep"></select></div><div><label class="small mute" for="rate">Interest rate</label><select id="rate"></select></div></div>
+    <div style="margin-top:10px"><label class="small mute" for="term">Term</label><select id="term"></select></div>
+    <p class="small mute" style="margin:8px 0 0">First-time buyer stamp duty is included. With bad credit, lenders often ask for 10–25% deposit and charge more, so change these once a broker gives you real figures.</p></div>
+  <details class="how"><summary>How the numbers work</summary>
+    <p><b>Price check.</b> Detached houses are compared with what similar detached homes with the same bedrooms actually sold for within 1.5–4 miles in the last year (Land Registry, via Rightmove). Other types are compared with similar homes for sale nearby. It can't see condition or plot size, so treat it as a guide.</p>
+    <p><b>What we'd offer.</b> A starting point: 3% under asking for a new listing, up to 9% for one listed 6+ months. Add 1% if the price has already been cut, and up to 3% if it's priced well above the comparison. "Likely to settle" is halfway back to asking. It's a rule of thumb, not advice.</p>
+    <p><b>Monthly cost.</b> Repayment mortgage at your chosen deposit, rate and term. Cash needed is the deposit, stamp duty and about £2,500 for a solicitor and survey.</p>
+    <p><b>Days listed</b> uses the earliest date any site shows. Agents sometimes re-list a house so it looks new.</p>
+    <p><b>Drive times</b> are typical car times with no traffic, from OpenStreetMap.</p>
+    <p><b>Updates.</b> Rightmove and OnTheMarket are re-checked every morning at about 5:30. Zoopla-only houses are kept from the last check.</p>
   </details>
   <div class="fgo"><button type="button" id="reset">Reset</button><button type="button" class="pri" data-close id="showN">Show houses</button></div>
 </div></div>
+
+<style>
+.whos{display:grid;gap:12px;padding:28px 18px 30px;text-align:center}
+.whos h2{font-size:26px}
+.whos .two button{height:96px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:26px;font-weight:600;box-shadow:var(--shadow)}
+</style>
+<div class="sheet" id="whosheet" role="dialog" aria-modal="true" aria-labelledby="whot"><div class="in"><div class="whos"><h2 id="whot">Who's looking?</h2><p class="mute" style="margin:0">Pick once on this phone. Your likes stay in sync, and any house you both like shows up in Matches.</p><div class="two" style="margin-top:8px"><button type="button" data-who="Tom">Tom</button><button type="button" data-who="Laura">Laura</button></div></div></div></div>
 
 <script>
 {
@@ -216,22 +263,22 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
 const k=n=>n>=1e6?'£'+(n/1e6).toFixed(2).replace(/0$/,'')+'m':'£'+Math.round(n/1000)+'k';
-const fd=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const fd=s=>{const t=Date.parse(s.length===10?s+'T12:00':s);return isNaN(t)?s:new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
 const C={la:53.4985,ln:-1.4430};
-let D=[],view='swipe',shown=24,photo=0;
+const SB='https://iluktwzdufsquhpjkwne.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsdWt0d3pkdWZzcXVocGprd25lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTM2ODksImV4cCI6MjExMjIyOTY4OX0.GpcG9iJwOlbDJU3NnyQohhGuqK-eEMETGlghkAS5Hps';
 const L=(key,def)=>{try{const v=localStorage.getItem(key);return v?JSON.parse(v):def}catch(e){return def}};
 const S=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
+let D=[],AT=null,view='swipe',shown=24,photo=0,busy=false,newsF=null,picks=new Set();
 let stars=new Set(L('hh_stars',[])),passed=new Set(L('hh_pass',[]));
-const DEF={rad:5,beds:4,types:['Detached','Semi-detached','Terraced / townhouse','Bungalow'],max:0,sort:'v',q:'',o:[]};
+const DEF={rad:5,beds:4,types:['Detached','Semi-detached','Terraced / townhouse','Bungalow'],max:0,maxm:0,sort:'v',q:'',o:[],dep:10,rate:6,term:25};
 let st=Object.assign({},DEF,L('hh_f',{}));st.types=new Set(st.types);st.o=new Set(st.o);
 const saveAll=()=>{S('hh_f',{...st,types:[...st.types],o:[...st.o]});S('hh_stars',[...stars]);S('hh_pass',[...passed])};
-const id=x=>x.l[0].url;
+const id=x=>x.id||x.l[0].url;
 
-/* Tom & Laura sync (Supabase); only active with the private #k= link */
-const SB='https://iluktwzdufsquhpjkwne.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsdWt0d3pkdWZzcXVocGprd25lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTM2ODksImV4cCI6MjExMjIyOTY4OX0.GpcG9iJwOlbDJU3NnyQohhGuqK-eEMETGlghkAS5Hps';
+/* ---------- shared state: likes, notes, offers ---------- */
 {const m=location.hash.match(/k=([\w-]+)/);if(m){S('hh_k',m[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
-let KEY=L('hh_k',''),ME=L('hh_who',''),theirLikes=new Set(),synced=false,syncErr=false;
-const PARTNER=()=>ME==='Tom'?'Laura':'Tom';
+let KEY=L('hh_k',''),ME=L('hh_who',''),theirLikes=new Set(),synced=false,syncErr=false,NOTES=[],OFFERS=[],CHANGES=[];
+const OTHER=()=>ME==='Tom'?'Laura':'Tom';
 const shared=()=>!!(KEY&&ME);
 const rpc=(fn,body)=>fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()});
 const push=(h,liked)=>{if(shared())rpc('hh_swipe',{p_code:KEY,p_who:ME,p_house:h,p_liked:liked}).catch(()=>{syncErr=true})};
@@ -239,69 +286,70 @@ const isMatch=x=>stars.has(id(x))&&theirLikes.has(id(x));
 async function pull(){
   if(!shared())return;
   try{
-    const rows=await rpc('hh_all',{p_code:KEY});syncErr=false;
+    const [rows,notes,offers,ch]=await Promise.all([rpc('hh_all',{p_code:KEY}),rpc('hh_notes',{p_code:KEY}),rpc('hh_offers',{p_code:KEY}),rpc('hh_changes',{p_code:KEY,p_days:14})]);syncErr=false;
     const mL=new Set(),mP=new Set(),tL=new Set();
     for(const r of rows){if(r.who===ME)(r.liked?mL:mP).add(r.house);else if(r.liked)tL.add(r.house)}
     if(!synced){for(const h of stars)if(!mL.has(h)&&!mP.has(h)){push(h,true);mL.add(h)}for(const h of passed)if(!mL.has(h)&&!mP.has(h)){push(h,false);mP.add(h)}}
-    stars=mL;passed=mP;theirLikes=tL;synced=true;saveAll();
-    if(view==='swipe'&&$('card')&&!busy)counts();else if(!busy&&!document.querySelector('#det.open'))render();
+    stars=mL;passed=mP;theirLikes=tL;NOTES=notes||[];OFFERS=offers||[];CHANGES=ch||[];synced=true;saveAll();
+    if(view==='swipe'&&$('card')&&!busy)counts();else if(!busy&&!document.querySelector('#det.open,#cmpS.open'))render();
   }catch(e){syncErr=true;counts()}
 }
 setInterval(pull,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 
+/* ---------- money ---------- */
+const sdlt=p=>{if(p<=500000)return Math.max(0,p-300000)*.05;let t=0;const b=[[125000,0],[250000,.02],[925000,.05],[1500000,.1],[1e12,.12]];let lo=0;for(const [hi,r] of b){if(p>lo)t+=(Math.min(p,hi)-lo)*r;lo=hi}return t};
+const monthly=p=>{const loan=p*(1-st.dep/100),r=st.rate/1200,n=st.term*12;return r?loan*r/(1-Math.pow(1+r,-n)):loan/n};
+const cash=p=>p*st.dep/100+sdlt(p)+2500;
 
-/* a drawn house of the right type, shown when a photo can't load */
-function house(x){
-  const h=[...x.a].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-  const door=['#2f5d50','#7a2a2a','#2b3f5c','#c99a2e','#4b4b4b'][h%5],brick=['#b5654a','#a85a3f','#c08a62','#9c6b55','#cdb08a'][(h>>>3)%5];
-  const beds=Math.min(x.b,6);
-  const win=(cx,y)=>`<rect x="${cx-15}" y="${y}" width="30" height="34" fill="#eef4f7" stroke="#fff" stroke-width="4"/>`;
-  const unit=(x0,w,two,col,fade)=>{const top=two?96:150;let s=`<g${fade?' opacity=".4"':''}><rect x="${x0}" y="${top}" width="${w}" height="${236-top}" fill="${col}"/><path d="M${x0-8} ${top}L${x0+w/2} ${top-56}L${x0+w+8} ${top}Z" fill="#4a4440"/>`;
-    if(!fade){
-      if(two){const up=Math.min(4,Math.max(2,Math.ceil(beds/1.5)));for(let i=1;i<=up;i++)s+=win(x0+w*i/(up+1),top+18);s+=win(x0+w*.22,182)+win(x0+w*.78,182)}
-      else{const n=Math.max(3,beds);for(let i=1;i<=n+1;i++){const cx=x0+w*i/(n+2);if(Math.abs(cx-(x0+w/2))>30)s+=win(cx,168)}}
-      s+=`<rect x="${x0+w/2-16}" y="${two?186:182}" width="32" height="${two?50:54}" fill="${door}"/><rect x="${x0+w*.72}" y="${top-46}" width="14" height="28" fill="#5b524c"/>`}
+/* ---------- photos ---------- */
+function house(x){ /* line drawing of the house type, used when photos can't load */
+  const h=[...x.a].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),beds=Math.min(x.b,6);
+  const ink='#3d4a50',paper='#eef0ec';
+  const win=(cx,y)=>`<rect x="${cx-14}" y="${y}" width="28" height="32" fill="${paper}" stroke="${ink}" stroke-width="2"/><path d="M${cx} ${y}v32M${cx-14} ${y+16}h28" stroke="${ink}" stroke-width="1"/>`;
+  const unit=(x0,w,two,ghost)=>{const top=two?100:152;let s=`<g${ghost?' opacity=".35"':''}><rect x="${x0}" y="${top}" width="${w}" height="${236-top}" fill="#fff" stroke="${ink}" stroke-width="2.5"/><path d="M${x0-10} ${top}L${x0+w/2} ${top-54}L${x0+w+10} ${top}" fill="none" stroke="${ink}" stroke-width="2.5"/>`;
+    if(!ghost){if(two){const up=Math.min(4,Math.max(2,Math.ceil(beds/1.5)));for(let i=1;i<=up;i++)s+=win(x0+w*i/(up+1),top+20);s+=win(x0+w*.2,184)+win(x0+w*.8,184)}
+      else{const n=Math.max(3,beds);for(let i=1;i<=n+1;i++){const cx=x0+w*i/(n+2);if(Math.abs(cx-(x0+w/2))>28)s+=win(cx,172)}}
+      s+=`<rect x="${x0+w/2-15}" y="${two?188:184}" width="30" height="${two?48:52}" fill="${['#2e5c4f','#7a3b2e','#2d4560','#8a6a2c'][h%4]}"/><rect x="${x0+w*.7}" y="${top-44}" width="13" height="26" fill="#fff" stroke="${ink}" stroke-width="2"/>`}
     return s+'</g>'};
-  let g=`<rect width="400" height="300" fill="#cfe1ea"/><circle cx="${330-(h%90)}" cy="58" r="22" fill="#f7e7b4"/><rect y="236" width="400" height="64" fill="#8daa6b"/><rect y="250" width="400" height="10" fill="#c9c2b2"/>`;
-  if(x.t==='Bungalow')g+=unit(60,280,0,brick);
-  else if(x.t==='Semi-detached')g+=unit(70,140,1,brick)+unit(210,130,1,'#9a958c',1);
-  else if(x.t==='Terraced / townhouse')g+=unit(10,120,1,'#9a958c',1)+unit(140,120,1,brick)+unit(270,120,1,'#9a958c',1);
-  else g+=unit(100,200,1,brick)+`<rect x="38" y="168" width="44" height="68" fill="#6f8f4f" rx="22"/><rect x="318" y="176" width="40" height="60" fill="#6f8f4f" rx="20"/>`;
+  let g=`<rect width="400" height="300" fill="${paper}"/><path d="M0 236h400" stroke="${ink}" stroke-width="2"/>`;
+  if(x.t==='Bungalow')g+=unit(60,280,0);else if(x.t==='Semi-detached')g+=unit(70,140,1)+unit(210,130,1,1);
+  else if(x.t==='Terraced / townhouse')g+=unit(10,120,1,1)+unit(140,120,1)+unit(270,120,1,1);else g+=unit(100,200,1);
   return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
 }
 let noPh=false,fails=0,oks=0;
 window.__ok=()=>{oks++};
 window.__fb=(el,i)=>{const t=document.createElement('template');t.innerHTML=house(D[i]);el.replaceWith(t.content.firstChild);if(++fails>=3&&!oks&&!noPh){noPh=true;render()}};
-const img=(x,i=0,eager)=>!noPh&&x.im&&x.im[i]?`<img src="${esc(x.im[i])}" alt="Photo ${i+1} of ${esc(x.a)}" referrerpolicy="no-referrer" ${eager?'':'loading="lazy"'} onload="__ok()" onerror="__fb(this,${D.indexOf(x)})">`:house(x);
+const img=(x,i=0,eager)=>!noPh&&x.im&&x.im[i]?`<img src="${esc(x.im[i])}" alt="" referrerpolicy="no-referrer" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async" onload="__ok()" onerror="__fb(this,${D.indexOf(x)})">`:house(x);
 
-/* price verdict */
+/* ---------- facts & verdicts ---------- */
 const odd=x=>x.f.includes('Auction')||x.f.includes('Shared ownership')||(x.sc?x.sc.pc<=-35:(x.v!=null&&x.v<=-40));
 function verdict(x){
-  if(odd(x))return{c:'w',s:'Check this one',l:'Very cheap for its size. Usually an auction guide, a project, or a part-share. Read the listing before getting excited.'};
-  if(x.sc){const p=x.sc.pc,c=p<=5?'g':p<=25?'n':'w';
-    return{c,s:p<=5?'Good price':p<=25?'Fair price':'Pricey',pc:p,l:`${p>0?p+'% above':Math.abs(p)+'% below'} ${k(x.sc.m)}, the middle price of ${x.sc.n} ${x.b>=5?'5+':x.b}-bed detached homes that actually sold within ${x.sc.r} miles in the last year. Nearest sales:`}}
-  if(x.v!=null){const p=x.v,c=p<=-10?'g':p<10?'n':'w';
+  if(odd(x))return{c:'o',s:'Check the listing',l:'Very cheap for its size. Usually an auction guide price, a project or a part-share.'};
+  if(x.sc){const p=x.sc.pc,c=p<=5?'g':p<=25?'n':'o';
+    return{c,s:c==='g'?'Good price':c==='n'?'Fair price':'High for the area',pc:p,l:`${p>0?p+'% above':Math.abs(p)+'% below'} ${k(x.sc.m)}, the middle price of ${x.sc.n} ${x.b>=5?'5+':x.b}-bed detached homes sold within ${x.sc.r} miles in the last year.`}}
+  if(x.v!=null){const p=x.v,c=p<=-10?'g':p<10?'n':'o';
     if(c==='g'&&x.psf&&x.psf>=x.apsf*1.1)return{c:'n',s:'Cheap, but small',pc:p,l:`${Math.abs(p)}% under similar homes for sale, but £${x.psf} per sq ft is above the £${x.apsf} typical nearby.`};
-    return{c,s:c==='g'?'Good price':c==='n'?'Fair price':'Pricey',pc:p,l:`${p>0?p+'% above':Math.abs(p)+'% below'} ${k(x.cm)}, the middle asking price of ${x.cn} similar homes for sale within ${x.cr} miles.`}}
-  return{c:'n',s:'No comparison',l:'Not enough similar homes nearby to compare.'};
+    return{c,s:c==='g'?'Good price':c==='n'?'Fair price':'High for the area',pc:p,l:`${p>0?p+'% above':Math.abs(p)+'% below'} ${k(x.cm)}, the middle asking price of ${x.cn} similar homes for sale within ${x.cr} miles.`}}
+  return{c:'n',s:'No comparison yet',l:'Not enough similar homes nearby to compare.'};
 }
-const age=x=>x.dy==null?(x.oa||''):x.dy<14?'Just listed':x.dy<60?`${x.dy} days listed`:`${Math.round(x.dy/30.4)} months listed`;
-const isRed=x=>!!(x.rd||/Reduced/.test(x.oa||''));
-function pills(x,lim){
-  const v=verdict(x),p=[`<span class="${v.c==='g'?'g':v.c==='w'?'w':''}">${esc(v.s)}</span>`,`<span>${esc(age(x))}</span>`];
-  if(isRed(x))p.push(`<span class="b">${x.dr?'Down '+esc(x.dr):'Price cut'}</span>`);
-  if(x.nb)p.push('<span>New build</span>');
-  for(const f of x.f.filter(f=>/Chain free|Auction|Leasehold|Needs work|Annexe|Double garage|Shared/.test(f)))p.push(`<span class="${/Chain|Annexe|Double/.test(f)?'':'w'}">${esc(f)}</span>`);
-  return `<div class="pills">${p.slice(0,lim||9).join('')}</div>`;
-}
+const age=x=>x.dy==null?(x.oa||'Recently listed'):x.dy<14?'Just listed':x.dy<60?`Listed ${x.dy} days`:`Listed ${Math.round(x.dy/30.4)} months`;
+const isRed=x=>!!(x.rd||x.cut||(x.pp&&x.pp.length)||/Reduced/.test(x.oa||''));
 const typeName=x=>/not specified|^house$/i.test(x.rt||'')?x.t:(x.rt||x.t);
-const meta=x=>`${x.b} bed${x.ba?' · '+x.ba+' bath':''} · ${esc(typeName(x))} · ${x.d.toFixed(1)} mi away`;
+const short=a=>a.split(',').slice(0,2).join(',');
+const factsHTML=x=>`<div class="facts num"><span>${x.b} bed</span>${x.ba?`<span>${x.ba} bath</span>`:''}<span>${esc(typeName(x))}</span><span>${x.d.toFixed(1)} mi</span>${x.tt&&x.tt.sh!=null?`<span>${x.tt.sh} min to St Helen's</span>`:''}</div>`;
+function tagsHTML(x,list){const t=[];
+  if(x.gone)t.push('<span class="tag k">No longer listed</span>');
+  if(isMatch(x))t.push('<span class="tag g">You both like this</span>');else if(shared()&&theirLikes.has(id(x))&&!stars.has(id(x)))t.push(`<span class="tag g">${OTHER()} likes this</span>`);else if(list&&stars.has(id(x)))t.push('<span class="tag">Liked</span>');
+  if(x.nw)t.push('<span class="tag">New</span>');
+  if(x.cut)t.push(`<span class="tag o">Down ${k(x.cut.from-x.p)}</span>`);else if(isRed(x))t.push('<span class="tag">Reduced</span>');
+  if(x.uo)t.push('<span class="tag k">Under offer</span>');
+  return `<div class="tags">${t.slice(0,3).join('')}</div>`;}
 
-/* filtering */
+/* ---------- filtering ---------- */
 function filt(skip){
   const q=st.q.trim().toLowerCase();
-  let r=D.filter(x=>x.d<=st.rad&&x.b>=st.beds&&st.types.has(x.t)&&(!st.max||x.p<=st.max));
+  let r=D.filter(x=>!x.gone&&x.d<=st.rad&&x.b>=st.beds&&st.types.has(x.t)&&(!st.max||x.p<=st.max)&&(!st.maxm||monthly(x.p)<=st.maxm));
   if(q)r=r.filter(x=>(x.a+' '+(x.ag||'')).toLowerCase().includes(q));
   if(st.o.has('red'))r=r.filter(isRed);
   if(st.o.has('long'))r=r.filter(x=>x.dy>=90);
@@ -309,155 +357,244 @@ function filt(skip){
   if(st.o.has('cf'))r=r.filter(x=>x.f.includes('Chain free'));
   if(st.o.has('nonb'))r=r.filter(x=>!x.nb);
   if(st.o.has('noauc'))r=r.filter(x=>!odd(x)&&!x.f.includes('Leasehold'));
+  if(st.o.has('school'))r=r.filter(x=>x.tt&&x.tt.sh<=10&&x.tt.wa<=15);
+  if(newsF==='new')r=r.filter(x=>x.nw);if(newsF==='cut')r=r.filter(x=>x.cut);
   if(skip)r=r.filter(x=>!passed.has(id(x))&&!stars.has(id(x)));
-  const pl=skip&&theirLikes.size?(x=>theirLikes.has(id(x))?0:1):null;
   const sc=x=>odd(x)?999:(verdict(x).pc??50);
-  const SO={v:(a,b)=>sc(a)-sc(b),d:(a,b)=>a.d-b.d,p:(a,b)=>a.p-b.p,ph:(a,b)=>b.p-a.p,dy:(a,b)=>(b.dy??-1)-(a.dy??-1),n:(a,b)=>(a.dy??1e4)-(b.dy??1e4)};
+  const SO={v:(a,b)=>sc(a)-sc(b),d:(a,b)=>a.d-b.d,p:(a,b)=>a.p-b.p,ph:(a,b)=>b.p-a.p,dy:(a,b)=>(b.dy??-1)-(a.dy??-1),n:(a,b)=>(a.dy??1e4)-(b.dy??1e4),t:(a,b)=>((a.tt?.sh??99)+(a.tt?.wa??99))-((b.tt?.sh??99)+(b.tt?.wa??99))};
   r.sort(SO[st.sort]||SO.v);
-  return pl?r.sort((a,b)=>pl(a)-pl(b)):r;
+  if(skip&&theirLikes.size)r.sort((a,b)=>(theirLikes.has(id(b))?1:0)-(theirLikes.has(id(a))?1:0));
+  if(skip)r.sort((a,b)=>(b.nw?1:0)-(a.nw?1:0));
+  return r;
 }
 
-/* swipe */
+/* ---------- what's new strip ---------- */
+function newsHTML(){
+  const nw=D.filter(x=>x.nw&&!x.gone).length,cut=D.filter(x=>x.cut&&!x.gone).length,goneL=D.filter(x=>x.gone&&(stars.has(id(x))||theirLikes.has(id(x)))).length;
+  if(!nw&&!cut&&!goneL)return '';
+  const b=(key,n,lab)=>n?`<button type="button" data-n="${key}" class="${newsF===key?'on':''}"><b>${n}</b> ${lab}</button>`:'';
+  return `<div class="news">${b('new',nw,nw===1?'new listing':'new listings')}${b('cut',cut,cut===1?'price cut':'price cuts')}${goneL?`<button type="button" data-n="gone"><b>${goneL}</b> of your likes gone</button>`:''}</div>`;
+}
+$('newsbar').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;if(n==='gone'){view='stars';newsF=null}else newsF=newsF===n?null:n;shown=24;render()};
+
+/* ---------- Discover (swipe) ---------- */
 function drawSwipe(){
   const r=filt(true),el=$('swipe');
-  if(!r.length){el.innerHTML=`<div class="done"><h2>That's the lot!</h2><p class="small">You've been through every house that matches. ${stars.size} on the shortlist.</p><button type="button" id="again">Bring back the ones we passed</button></div>`;
-    $('again').onclick=()=>{for(const h of passed)push(h,null);passed.clear();saveAll();render()};return}
-  const x=r[0],n=!noPh&&x.im?x.im.length:0;if(photo>=n)photo=0;
-  el.innerHTML=`<div class="deck"><article class="sc" id="card">
-   <div class="stamp yes" id="sy">ON OUR LIST</div><div class="stamp no" id="sn">NOT FOR US</div>
-   <div class="ph">${img(x,photo,1)}<div class="tl">${shared()&&theirLikes.has(id(x))?`<span class="m">♥ ${PARTNER()} likes this</span>`:''}${x.nb?'<span>New home</span>':''}${isRed(x)?'<span class="r">Reduced</span>':''}</div>${n>1?`<span class="pn">${photo+1} / ${n}</span><div class="dots">${x.im.map((_,i)=>`<i class="${i===photo?'on':''}"></i>`).join('')}</div><button class="tap l" type="button" aria-label="Previous photo" data-ph="-1"></button><button class="tap r" type="button" aria-label="Next photo" data-ph="1"></button>`:''}</div>
-   <div class="body"><div><div class="price">${gbp(x.p)}</div><div class="q">${esc(x.q||'Asking price')}</div></div>
-   <div class="ad">${esc(x.a)}</div><div class="meta">${meta(x)}</div>${pills(x)}
-   ${x.off?`<p class="small">Offer guide: open at <b>${gbp(x.off.o)}</b>, likely to settle near <b>${gbp(x.off.e)}</b></p>`:''}</div>
-  </article></div>
-  <div class="acts"><button type="button" id="bno">✕ Pass</button><button type="button" class="yes" id="byes">★ Shortlist</button><button type="button" id="binfo">Details</button></div>
-  <p class="hint">${r.length} left to look at · swipe right to shortlist, left to pass · tap either side of the photo to flick through</p>`;
+  if(!r.length){el.innerHTML=`<div class="empty"><h2>You're up to date</h2><p class="mute">You've seen every house that fits your filters. New ones appear here each morning.</p>${passed.size?`<button type="button" id="again">Show the ones I passed</button>`:''}</div>`;
+    if($('again'))$('again').onclick=()=>{for(const h of passed)push(h,null);passed.clear();saveAll();render()};return}
+  const x=r[0],n=!noPh&&x.im?x.im.length:0;if(photo>=n)photo=0;const v=verdict(x);
+  el.innerHTML=`<div class="deck"><article class="sc" id="card" aria-label="${esc(x.a)}">
+    <div class="ph">${img(x,photo,1)}</div>${n>1?`<div class="bars">${x.im.map((_,i)=>`<i class="${i<=photo?'on':''}"></i>`).join('')}</div>`:''}
+    ${tagsHTML(x)}<div class="shade"></div>
+    <div class="over"><div class="price num">${gbp(x.p)}</div><div class="ad">${esc(short(x.a))}</div>${factsHTML(x)}</div>
+    ${n>1?`<button class="tap l" type="button" aria-label="Previous photo" data-ph="-1"></button><button class="tap r" type="button" aria-label="Next photo" data-ph="1"></button>`:''}
+    <div class="lbl yes" id="ly">Like</div><div class="lbl no" id="ln">Pass</div>
+    <div class="match" id="mt"><div><b>You both like this one</b><span>It's in Matches</span></div></div>
+  </article>
+  <div class="under"><div class="verdict v-${v.c}">${esc(v.s)}<span class="mute" style="font-weight:400"> · ${esc(age(x))}${x.off?` · offer around ${k(x.off.e)}`:''}</span></div>
+  <div class="small mute num">About ${gbp(monthly(x.p))} a month with ${st.dep}% down · ${gbp(cash(x.p))} cash needed</div></div>
+  <div class="acts"><button type="button" id="bno">Pass</button><button type="button" class="yes" id="byes">Like</button></div>
+  <button class="more" id="binfo" type="button">See everything about this house</button></div>`;
   const card=$('card');
   card.querySelectorAll('[data-ph]').forEach(b=>b.onclick=e=>{e.stopPropagation();photo=(photo+ +b.dataset.ph+n)%n;drawSwipe()});
   $('bno').onclick=()=>decide(x,false);$('byes').onclick=()=>decide(x,true);$('binfo').onclick=()=>openDet(x);
   let sx=0,dx=0,down=false;
   card.onpointerdown=e=>{if(e.target.closest('.tap'))return;down=true;sx=e.clientX;dx=0;card.classList.add('drag')};
-  card.onpointermove=e=>{if(!down)return;dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;$('sy').style.opacity=Math.max(0,dx/120);$('sn').style.opacity=Math.max(0,-dx/120)};
-  const end=()=>{if(!down)return;down=false;card.classList.remove('drag');if(dx>100)decide(x,true);else if(dx<-100)decide(x,false);else{card.style.transform='';$('sy').style.opacity=0;$('sn').style.opacity=0}};
+  card.onpointermove=e=>{if(!down)return;dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;$('ly').style.opacity=Math.min(1,Math.max(0,dx/90));$('ln').style.opacity=Math.min(1,Math.max(0,-dx/90))};
+  const end=()=>{if(!down)return;down=false;card.classList.remove('drag');if(dx>100)decide(x,true);else if(dx<-100)decide(x,false);else{card.style.transform='';$('ly').style.opacity=0;$('ln').style.opacity=0}};
   card.onpointerup=end;card.onpointercancel=end;card.onpointerleave=end;
 }
-let busy=false;
 function decide(x,yes){
   const card=$('card');if(!card||busy)return;busy=true;
-  const s=$(yes?'sy':'sn');const match=yes&&shared()&&theirLikes.has(id(x));if(match){s.textContent="IT'S A MATCH!";s.style.color='#1d7349'}s.style.opacity='';s.classList.add('show');
+  const match=yes&&shared()&&theirLikes.has(id(x));
   (yes?stars:passed).add(id(x));push(id(x),yes);saveAll();photo=0;
-  setTimeout(()=>{card.style.transform=`translateX(${yes?140:-140}%) rotate(${yes?18:-18}deg)`},match?800:280);
-  setTimeout(()=>{busy=false;render()},match?1100:540);
+  if(match)$('mt').classList.add('on');else $(yes?'ly':'ln').style.opacity=1;
+  setTimeout(()=>{card.style.transform=`translateX(${yes?130:-130}%) rotate(${yes?14:-14}deg)`;card.style.opacity=0},match?900:120);
+  setTimeout(()=>{busy=false;render()},match?1200:420);
 }
 document.addEventListener('keydown',e=>{if(view!=='swipe'||document.querySelector('.sheet.open'))return;const x=filt(true)[0];if(!x)return;if(e.key==='ArrowRight')decide(x,true);if(e.key==='ArrowLeft')decide(x,false)});
 
-/* browse + shortlist */
-const gcard=x=>`<button type="button" class="gc${stars.has(id(x))?' st':''}" data-i="${D.indexOf(x)}"><div class="ph">${img(x)}<div class="tl">${isMatch(x)?'<span class="m">♥ Match</span>':stars.has(id(x))?'<span class="r">★ Liked</span>':shared()&&theirLikes.has(id(x))?`<span class="m">♥ ${PARTNER()}</span>`:''}${x.nb?'<span>New home</span>':''}</div>${!noPh&&x.im&&x.im.length>1?`<span class="pn">${x.im.length} photos</span>`:''}</div>
-  <div class="body"><div class="price">${gbp(x.p)}</div><div class="ad">${esc(x.a)}</div><div class="meta">${meta(x)}</div>${pills(x,4)}</div></button>`;
-const SORTS=[['v','Best price first'],['d','Closest first'],['p','Cheapest first'],['ph','Most expensive first'],['dy','Listed longest (most haggle room)'],['n','Newest listings']];
+/* ---------- lists ---------- */
+const gcard=(x,sel)=>{const v=verdict(x);return `<div class="gc${x.gone?' gone':''}" role="button" tabindex="0" data-i="${D.indexOf(x)}"><div class="ph">${img(x)}${tagsHTML(x,1)}${sel?`<button class="sel" type="button" data-pick="${D.indexOf(x)}" aria-pressed="${picks.has(id(x))}" aria-label="Pick to compare"></button>`:''}</div>
+  <div class="b"><div class="row"><div class="price num">${gbp(x.p)}</div><div class="pm num">${gbp(monthly(x.p))}/mo</div></div><div class="ad">${esc(short(x.a))}</div>${factsHTML(x)}<div class="verdict v-${v.c}">${esc(v.s)}<span class="mute" style="font-weight:400"> · ${esc(age(x))}</span></div></div></div>`};
+const SORTS=[['v','Best price first'],['d','Closest to Hoyland'],['t','Closest to the schools'],['p','Cheapest first'],['ph','Most expensive first'],['dy','Listed longest'],['n','Newest first']];
 function drawBrowse(){
   const r=filt(false);
-  $('browse').innerHTML=`<div class="sortrow"><label for="sort" class="small">Sort</label><select id="sort">${SORTS.map(([v,l])=>`<option value="${v}"${st.sort===v?' selected':''}>${l}</option>`).join('')}</select></div>`+
-   (r.length?`<div class="grid">${r.slice(0,shown).map(gcard).join('')}</div>${r.length>shown?`<button class="more" id="more" type="button">Show more (${r.length-shown} left)</button>`:''}`:'<p class="empty">Nothing matches. Try a wider distance in Filters.</p>');
+  $('browse').innerHTML=`<div class="bar2"><label for="sort" class="small mute">Sort</label><select id="sort">${SORTS.map(([v,l])=>`<option value="${v}"${st.sort===v?' selected':''}>${l}</option>`).join('')}</select><span class="grow"></span><span class="small mute num">${r.length} houses</span></div>`+
+   (r.length?`<div class="list">${r.slice(0,shown).map(x=>gcard(x)).join('')}</div>${r.length>shown?`<button class="loadmore" id="more" type="button">Show more</button>`:''}`:'<div class="empty"><h2>Nothing fits</h2><p class="mute">Try a wider distance or fewer filters.</p></div>');
   $('sort').onchange=e=>{st.sort=e.target.value;saveAll();render()};
   if($('more'))$('more').onclick=()=>{shown+=24;drawBrowse()};
 }
+const weeksTo=()=>{const t=new Date(2027,3,1),n=new Date();return Math.max(0,Math.ceil((t-n)/(7*864e5)))};
+function cmpBar(r){return r.length>1?`<div class="bar2"><span class="small mute grow">Tick 2 or 3 to compare side by side.</span><button class="ghost" type="button" id="cmpGo"${picks.size<2?' disabled':''}>Compare ${picks.size||''}</button></div>`:''}
 function drawMatches(){
-  const r=D.filter(isMatch).sort((a,b)=>a.p-b.p);
-  const waiting=D.filter(x=>theirLikes.has(id(x))&&!stars.has(id(x))&&!passed.has(id(x))).length;
-  $('matches').innerHTML=r.length?`<p class="small" style="padding-top:14px">You both liked these. Cheapest first. These are the ones to book viewings for.</p><div class="grid">${r.map(gcard).join('')}</div>`:`<div class="done"><h2>No matches yet</h2><p class="small">When you and ${esc(PARTNER())} both like a house, it lands here.${waiting?` ${esc(PARTNER())} has liked ${waiting} you haven't seen yet. They're at the front of your Swipe pile.`:''}</p></div>`;
+  const r=D.filter(isMatch).sort((a,b)=>(a.gone?1:0)-(b.gone?1:0)||a.p-b.p);
+  const waiting=D.filter(x=>!x.gone&&theirLikes.has(id(x))&&!stars.has(id(x))&&!passed.has(id(x))).length;
+  const w=weeksTo(),acc=OFFERS.some(o=>o.status==='Accepted');
+  $('matches').innerHTML=`<div class="countdown"><b class="num">${w}</b><div><strong>weeks until April</strong></div><div class="small mute">${acc?'You have an accepted offer. Next: mortgage application, solicitor, survey.':'Most purchases take 12–16 weeks from accepted offer to moving in, so aim to have an offer accepted by mid-January.'}</div></div>`+
+   (r.length?cmpBar(r)+`<div class="list">${r.map(x=>gcard(x,1)).join('')}</div>`:`<div class="empty"><h2>No matches yet</h2><p class="mute">When you and ${esc(OTHER())} both like a house, it lands here.${waiting?` ${esc(OTHER())} has liked ${waiting} you haven't seen yet. They're first in Discover.`:''}</p></div>`);
+  bindCmp();
 }
 function drawStars(){
-  const r=D.filter(x=>stars.has(id(x))).sort((a,b)=>a.p-b.p);
-  $('stars').innerHTML=r.length?`<p class="small" style="padding-top:14px">${shared()?'Houses '+esc(ME)+' liked. ':''}Cheapest first. Tap one to see sold prices nearby and what to offer.</p><div class="grid">${r.map(gcard).join('')}</div>`:'<div class="done"><h2>Nothing here yet</h2><p class="small">Swipe right (or press ★) on houses you like and they land here, ready to compare.</p></div>';
+  const r=D.filter(x=>stars.has(id(x))).sort((a,b)=>(a.gone?1:0)-(b.gone?1:0)||a.p-b.p);
+  $('stars').innerHTML=r.length?cmpBar(r)+`<div class="list">${r.map(x=>gcard(x,1)).join('')}</div>`:'<div class="empty"><h2>Nothing liked yet</h2><p class="mute">Swipe right in Discover, or tap Like on any house.</p></div>';
+  bindCmp();
 }
+function bindCmp(){const b=$('cmpGo');if(b)b.onclick=()=>openCmp()}
 
-/* map */
+/* ---------- map ---------- */
 function drawMap(){
   const s=$('msvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const R=Math.min(W,H)/2-14,cx=W/2,cy=H/2,sc=R/6.5;
   const xy=x=>[cx+(x.ln-C.ln)*Math.cos(C.la*Math.PI/180)*69.17*sc,cy-(x.la-C.la)*69.05*sc];
   let g='';
-  for(let m=1;m<=6;m++){g+=`<circle cx="${cx}" cy="${cy}" r="${m*sc}" fill="none" stroke="var(--line)"/>`;if(m%2===0||W>420)g+=`<text x="${cx+4}" y="${cy-m*sc-4}" font-size="12" fill="var(--mute)">${m} mi</text>`}
-  g+=`<circle cx="${cx}" cy="${cy}" r="${st.rad*sc}" fill="var(--brick)" fill-opacity=".07" stroke="var(--brick)" stroke-width="2.5"/>`;
+  for(let m=1;m<=6;m++){g+=`<circle cx="${cx}" cy="${cy}" r="${m*sc}" fill="none" stroke="var(--line)"/>`;if(m%2===0)g+=`<text x="${cx+5}" y="${cy-m*sc-5}" font-size="12" fill="var(--mute)">${m} mi</text>`}
+  g+=`<circle cx="${cx}" cy="${cy}" r="${st.rad*sc}" fill="var(--green)" fill-opacity=".06" stroke="var(--green)" stroke-width="1.5"/>`;
   for(const x of filt(false)){const [px,py]=xy(x),v=verdict(x).c,on=stars.has(id(x));
-    g+=`<circle class="h" data-i="${D.indexOf(x)}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${on?8:6}" fill="${on?'var(--brick)':v==='g'?'var(--good)':v==='w'?'var(--warn)':'var(--slate)'}" stroke="var(--card)" stroke-width="1.5"><title>${esc(x.a)} ${gbp(x.p)}</title></circle>`}
-  const places=[['Hoyland',53.4985,-1.443],['Barnsley',53.5526,-1.4797],['Wombwell',53.5196,-1.3986],['Chapeltown',53.4626,-1.4669],['Penistone',53.5253,-1.629],['Wath',53.5019,-1.3459],['Elsecar',53.4936,-1.4214],['Birdwell',53.5145,-1.4775],['Rotherham',53.4302,-1.3568]];
-  for(const [n,la,ln] of places){const [px,py]=xy({la,ln});if(Math.hypot(px-cx,py-cy)<R&&(W>420||!/Elsecar|Birdwell/.test(n)))g+=`<text x="${px+7}" y="${py+4}" font-size="13" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="3" pointer-events="none">${n}</text>`}
+    g+=`<circle data-i="${D.indexOf(x)}" style="cursor:pointer" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${on?7:5}" fill="${on?'var(--ink)':v==='g'?'var(--green)':v==='o'?'var(--ochre)':'var(--mute)'}" stroke="var(--card)" stroke-width="1.5"><title>${esc(short(x.a))} ${gbp(x.p)}</title></circle>`}
+  const places=[['Hoyland',53.4985,-1.443],['Barnsley',53.5526,-1.4797],['Wombwell',53.5196,-1.3986],['Chapeltown',53.4626,-1.4669],['Wath',53.5019,-1.3459],['Elsecar',53.4936,-1.4214],['Birdwell',53.5145,-1.4775],['Penistone',53.5253,-1.629],['Rotherham',53.4302,-1.3568]];
+  for(const [n,la,ln] of places){const [px,py]=xy({la,ln});if(Math.hypot(px-cx,py-cy)<R&&(W>440||!/Elsecar|Birdwell/.test(n)))g+=`<text x="${px+7}" y="${py+4}" font-size="13" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="4" pointer-events="none">${n}</text>`}
   s.innerHTML=g;
 }
 $('msvg').onclick=e=>{const c=e.target.closest('[data-i]');if(c)openDet(D[+c.dataset.i])};
 const mapRO=new ResizeObserver(()=>{if(view==='map'&&D.length)drawMap()});mapRO.observe($('msvg'));
 
-/* details */
+/* ---------- house details ---------- */
+const CATS=[['loc','Location'],['space','Space'],['kitchen','Kitchen'],['garden','Garden'],['cond','Condition'],['gut','Gut feeling']];
+const noteOf=(x,who)=>NOTES.find(n=>n.house===id(x)&&n.who===who);
+const avg=n=>{const v=Object.values(n?.scores||{}).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length):null};
+async function lookupPostcode(x){
+  if(x.det?.pc)return {pc:x.det.pc,ex:true};
+  try{const r=await fetch(`https://api.postcodes.io/postcodes?lon=${x.ln}&lat=${x.la}&limit=1`);const j=await r.json();const pc=j.result?.[0]?.postcode;return pc?{pc,ex:false}:null}catch(e){return null}
+}
 function openDet(x){
-  const v=verdict(x),on=stars.has(id(x)),n=!noPh&&x.im?x.im.length:0;
-  $('detin').innerHTML=`<div class="shd"><h2 id="dtitle">${gbp(x.p)}</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  const v=verdict(x),on=stars.has(id(x)),n=!noPh&&x.im?x.im.length:0,det=x.det||{};
+  const mine=noteOf(x,ME||'Tom')||{scores:{},note:''},theirs=shared()?noteOf(x,OTHER()):null;
+  const offers=OFFERS.filter(o=>o.house===id(x));
+  const hist=[];
+  if(det.tl)for(const e of det.tl)hist.push([e.d,e.k==='Sold'?'Sold':'Listed',e.p]);
+  for(const p of x.pp||[])hist.push([fd(p.d),'Price changed from',p.p]);
+  if(x.ls)hist.push([fd(x.ls),'First listed',null]);
+  const lr=(det.lr||[]).slice(0,6);
+  $('detin').innerHTML=`<div class="shd"><h2 id="dtitle">${esc(short(x.a))}</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
   <div class="gal" id="gal">${n?x.im.map((u,i)=>`<div class="ph">${img(x,i,i<2)}</div>`).join(''):`<div class="ph">${house(x)}</div>`}</div>
-  ${n>1?`<div class="galnav"><button type="button" data-g="-1" aria-label="Previous photo">‹</button><span id="gi">1 / ${n}</span><button type="button" data-g="1" aria-label="Next photo">›</button></div>`:''}
-  <div class="sec">
-   <div>${isMatch(x)?'<div class="pills"><span class="g">♥ You both like this one</span></div>':shared()&&theirLikes.has(id(x))?`<div class="pills"><span class="g">♥ ${esc(PARTNER())} likes this</span></div>`:''}<div class="q">${esc(x.q||'Asking price')}</div><div style="font-weight:600;font-size:18px">${esc(x.a)}</div><div class="small">${meta(x)}</div></div>
-   ${pills(x)}
-   <div class="box"><h3>${esc(v.s)}</h3><p class="small">${esc(v.l)}</p>
-    ${x.sc&&!odd(x)?`<ul class="sold">${x.sc.ex.map(s=>`<li><span>${esc(s.a)} · ${s.b} bed · ${s.mi} mi · sold ${esc(s.d)}</span><b>${gbp(s.p)}</b></li>`).join('')}</ul>`:''}
-    ${x.psf?`<p class="small" style="margin-top:6px">£${x.psf} per sq ft (${x.sq.toLocaleString('en-GB')} sq ft) vs £${x.apsf} typical nearby.</p>`:''}</div>
-   ${x.off?`<div class="box offer"><h3>What we could offer</h3><div class="nums"><div><b>${gbp(x.off.o)}</b><span>open with</span></div><div><b>${gbp(x.off.e)}</b><span>likely to settle near</span></div></div><p class="small">Why: ${esc(x.off.w.join('; '))}. A rule of thumb, not advice. Ask the agent how much interest there's been and why they're selling.</p></div>`:`<div class="box"><h3>Offer guide</h3><p class="small">No suggestion for auctions or part-shares. Read the listing's terms first.</p></div>`}
-   <div class="box"><dl class="f">
-    <dt>Listed</dt><dd>${esc(age(x))}${x.ls?' (since '+fd(x.ls)+')':''}</dd>
-    ${x.rd?`<dt>Price cut</dt><dd>${x.dr?esc(x.dr)+(x.dp?' ('+esc(x.dp)+'%)':'')+' on ':'On '}${fd(x.rd)}</dd>`:''}
-    ${x.sq&&!x.psf?`<dt>Size</dt><dd>${x.sq.toLocaleString('en-GB')} sq ft</dd>`:''}
+  ${n>1?`<div class="galn"><button type="button" data-g="-1" aria-label="Previous photo">‹</button><span id="gi" class="num">1 of ${n}</span><button type="button" data-g="1" aria-label="Next photo">›</button></div>`:''}
+  <div class="dhead"><div class="price num">${gbp(x.p)}</div><div class="mute small">${esc(x.q||'Asking price')}${x.gone?' · no longer listed':''}</div><div style="font-size:17px">${esc(x.a)}</div>${factsHTML(x)}</div>
+  <div class="btns"><button type="button" class="${on?'':'pri'}" id="dstar">${on?'Liked · undo':'Like'}</button>${x.ph?`<a href="tel:${esc(x.ph.replace(/\s/g,''))}">Call the agent</a>`:''}${x.l.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.src)}</a>`).join('')}</div>
+  ${shared()&&(theirLikes.has(id(x))||isMatch(x))?`<p class="small" style="margin:10px 16px 0;color:var(--green);font-weight:600">${isMatch(x)?'You both like this one.':esc(OTHER())+' likes this one.'}</p>`:''}
+  <div class="sec"><h3 class="v-${v.c}">${esc(v.s)}</h3><p class="mute">${esc(v.l)}</p>
+   ${x.sc&&!odd(x)?`<ul class="rows">${x.sc.ex.map(s=>`<li><span>${esc(s.a.split(',').slice(0,2).join(','))}<br><span class="mute small">${s.b} bed · ${s.mi} mi · sold ${esc(s.d)}</span></span><b class="num">${gbp(s.p)}</b></li>`).join('')}</ul>`:''}
+   ${x.psf?`<p class="small mute" style="margin-top:8px">£${x.psf} per sq ft (${x.sq.toLocaleString('en-GB')} sq ft), against £${x.apsf} typical nearby.</p>`:''}</div>
+  ${x.off?`<div class="sec"><h3>What we could offer</h3><div class="two"><div class="stat"><b class="num">${gbp(x.off.o)}</b><span>open with</span></div><div class="stat"><b class="num">${gbp(x.off.e)}</b><span>likely to settle near</span></div></div><p class="small mute" style="margin-top:10px">Why: ${esc(x.off.w.join('; '))}. A rule of thumb, not advice. Ask the agent how much interest there's been and why they're selling.</p></div>`:''}
+  <div class="sec"><h3>Monthly cost</h3><div class="two"><div class="stat"><b class="num">${gbp(monthly(x.p))}</b><span>a month · ${st.dep}% down, ${st.rate}%, ${st.term} yrs</span></div><div class="stat"><b class="num">${gbp(cash(x.p))}</b><span>cash needed</span></div></div>
+   <p class="small mute" style="margin-top:10px">Deposit ${gbp(x.p*st.dep/100)} · stamp duty ${gbp(sdlt(x.p))} (first-time buyer) · solicitor and survey about £2,500. Change your deposit and rate in Filter.</p></div>
+  ${x.tt?`<div class="sec"><h3>School run</h3><div class="two"><div class="stat"><b class="num">${x.tt.sh??'–'} min</b><span>to St Helen's, Hoyland</span></div><div class="stat"><b class="num">${x.tt.wa??'–'} min</b><span>to Wath Academy</span></div></div><p class="small mute" style="margin-top:8px">Typical drive with no traffic.</p></div>`:''}
+  <div class="sec"><h3>The house</h3><dl class="kv">
+    <dt>Listed</dt><dd>${esc(age(x))}${x.ls?', since '+fd(x.ls):''}</dd>
+    ${x.cut?`<dt>Price cut</dt><dd>${gbp(x.cut.from)} → ${gbp(x.p)} on ${fd(x.cut.d)}</dd>`:x.rd?`<dt>Price cut</dt><dd>${x.dr?esc(x.dr)+' ':''}on ${fd(x.rd)}</dd>`:''}
+    <dt>Tenure</dt><dd>${esc(det.ten?det.ten[0]+det.ten.slice(1).toLowerCase():x.f.includes('Leasehold')?'Leasehold':'Ask the agent')}</dd>
+    <dt>Council tax</dt><dd>${det.ct?'Band '+esc(det.ct):'<span id="ctx">Check with postcode</span>'}</dd>
+    <dt>Energy rating</dt><dd>${det.epcR?'EPC '+esc(det.epcR):det.epc?`<a href="${esc(det.epc)}" target="_blank" rel="noopener">See the EPC chart</a>`:'<span class="ep">Check with postcode</span>'}</dd>
+    <dt>Flooding</dt><dd>${esc(det.fl||'Not stated by the agent')}</dd>
+    ${det.st?`<dt>Station</dt><dd>${esc(det.st)}</dd>`:''}
+    ${x.sq?`<dt>Size</dt><dd>${x.sq.toLocaleString('en-GB')} sq ft</dd>`:''}
     ${x.f.length?`<dt>Mentions</dt><dd>${esc(x.f.join(', '))}</dd>`:''}
-    <dt>Agent</dt><dd>${esc(x.ag||'')}${x.ph?`<br>${esc(x.ph)}`:''}</dd></dl></div>
-   <div class="btns"><button type="button" class="${on?'':'pri'}" id="dstar">${on?'★ Unlike':'★ Like this one'}</button>${x.ph?`<a href="tel:${esc(x.ph.replace(/\s/g,''))}">Call the agent</a>`:''}</div>
-   <div><p class="small" style="margin-bottom:6px">Full listing (floor plan, description, every photo):</p><div class="btns">${x.l.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.src)} ↗</a>`).join('')}</div></div>
-  </div>`;
-  $('det').classList.add('open');
+    <dt>Postcode</dt><dd id="pcbox" class="mute">Finding…</dd></dl>
+    <div class="inrow" id="checks"></div>
+    ${det.fp?`<p style="margin-top:12px"><a href="${esc(det.fp)}" target="_blank" rel="noopener">Open the floor plan</a></p>`:''}</div>
+  ${hist.length||lr.length?`<div class="sec"><h3>History</h3>${hist.length?`<ul class="rows">${hist.map(h=>`<li><span>${esc(h[1])} <span class="mute">${esc(h[0])}</span></span><b class="num">${h[2]?gbp(h[2]):''}</b></li>`).join('')}</ul>`:''}
+   ${lr.length?`<p class="small mute" style="margin-top:12px">Past sales at this postcode (Land Registry). Ask the agent which is this house.</p><ul class="rows">${lr.map(s=>`<li><span>${esc(s.a)} <span class="mute">${s.d?fd(s.d):''}</span></span><b class="num">${gbp(s.p)}</b></li>`).join('')}</ul>`:''}</div>`:''}
+  <div class="sec" id="viewing"><h3>Our viewing</h3>
+   <div class="score"><span class="hd"></span><span class="hd">${esc(ME||'You')}</span><span class="hd theirs">${shared()?esc(OTHER()):''}</span>
+   ${CATS.map(([c,l])=>`<span>${l}</span><span class="dots5" data-cat="${c}">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" class="${(mine.scores||{})[c]>=i?'on':''}" aria-label="${l} ${i} of 5">${i}</button>`).join('')}</span><span class="theirs num">${theirs&&theirs.scores?.[c]?theirs.scores[c]+'/5':''}</span>`).join('')}</div>
+   <textarea id="mynote" placeholder="Notes: what you loved, what worried you, questions for the agent">${esc(mine.note||'')}</textarea>
+   ${theirs&&theirs.note?`<p class="small" style="margin-top:8px"><b>${esc(OTHER())}:</b> ${esc(theirs.note)}</p>`:''}
+   <div class="inrow"><button class="pri2" type="button" id="saveNote">Save</button><span class="small mute" id="noteMsg" style="align-self:center"></span></div></div>
+  <div class="sec"><h3>Offers</h3>${offers.length?`<ul class="rows">${offers.map(o=>`<li><span>${esc(o.status)} <span class="mute">${fd(o.at)}${o.note?' · '+esc(o.note):''}</span></span><b class="num">${gbp(o.amount)}</b></li>`).join('')}</ul>`:'<p class="small mute">No offers yet.</p>'}
+   <div class="inrow"><input id="offAmt" inputmode="numeric" placeholder="${x.off?'e.g. '+x.off.o:'Amount'}" aria-label="Offer amount"><select id="offSt" aria-label="Status">${['Made','Countered','Rejected','Accepted','Withdrawn'].map(s=>`<option>${s}</option>`).join('')}</select></div>
+   <div class="inrow"><input id="offNote" placeholder="Note (optional)" aria-label="Offer note"><button class="pri2" type="button" id="addOff">Add</button></div></div>`;
+  $('det').classList.add('open');$('det').querySelector('.in').scrollTop=0;
   $('dstar').onclick=()=>{on?stars.delete(id(x)):stars.add(id(x));passed.delete(id(x));push(id(x),on?null:true);saveAll();render();openDet(x)};
   const gal=$('gal');
   $('detin').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gal.scrollBy({left:gal.clientWidth*b.dataset.g,behavior:'smooth'}));
-  gal.onscroll=()=>{if($('gi'))$('gi').textContent=`${Math.round(gal.scrollLeft/gal.clientWidth)+1} / ${n}`};
+  gal.onscroll=()=>{if($('gi'))$('gi').textContent=`${Math.round(gal.scrollLeft/gal.clientWidth)+1} of ${n}`};
+  const sc={...(mine.scores||{})};
+  $('viewing').querySelectorAll('.dots5').forEach(g=>g.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const c=g.dataset.cat,v=+b.dataset.s;sc[c]=sc[c]===v?0:v;g.querySelectorAll('button').forEach(bb=>bb.classList.toggle('on',+bb.dataset.s<=sc[c]))});
+  $('saveNote').onclick=async()=>{if(!shared()){$('noteMsg').textContent='Open the app from your private link to save.';return}
+    try{await rpc('hh_note',{p_code:KEY,p_who:ME,p_house:id(x),p_scores:sc,p_note:$('mynote').value,p_viewed:null});$('noteMsg').textContent='Saved';const i=NOTES.findIndex(n=>n.house===id(x)&&n.who===ME);const row={house:id(x),who:ME,scores:sc,note:$('mynote').value};i>=0?NOTES[i]=row:NOTES.push(row)}catch(e){$('noteMsg').textContent='Couldn\'t save. Check your signal and try again.'}};
+  $('addOff').onclick=async()=>{const a=+String($('offAmt').value).replace(/[^\d]/g,'');if(!a){$('offAmt').focus();return}if(!shared())return;
+    try{await rpc('hh_offer',{p_code:KEY,p_who:ME,p_house:id(x),p_amount:a,p_status:$('offSt').value,p_note:$('offNote').value});OFFERS.push({house:id(x),amount:a,status:$('offSt').value,note:$('offNote').value,at:new Date().toISOString()});openDet(x)}catch(e){}};
+  lookupPostcode(x).then(r=>{const box=$('pcbox');if(!box)return;if(!r){box.textContent='Not available';return}
+    box.textContent=r.pc+(r.ex?'':' (nearest)');box.classList.remove('mute');const pc=encodeURIComponent(r.pc);
+    $('checks').innerHTML=[['Flood risk','https://check-long-term-flood-risk.service.gov.uk/postcode'],['Energy certificate',`https://find-energy-certificate.service.gov.uk/find-a-certificate/search-by-postcode?postcode=${pc}`],['Broadband','https://checker.ofcom.org.uk/en-gb/broadband-coverage'],['Council tax band','https://www.tax.service.gov.uk/check-council-tax-band/search']].map(([l,u])=>`<a class="ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="${u}" target="_blank" rel="noopener">${l}</a>`).join('');});
 }
 const closeAll=()=>document.querySelectorAll('.sheet.open:not(#whosheet)').forEach(s=>s.classList.remove('open'));
-document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||(e.target.classList.contains('sheet')&&e.target.id!=='whosheet'))closeAll();const g=e.target.closest('.gc');if(g)openDet(D[+g.dataset.i])});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-close]')||(e.target.classList.contains('sheet')&&e.target.id!=='whosheet')){closeAll();return}
+  const pk=e.target.closest('[data-pick]');if(pk){e.stopPropagation();const x=D[+pk.dataset.pick];picks.has(id(x))?picks.delete(id(x)):picks.size<3&&picks.add(id(x));render();return}
+  const g=e.target.closest('.gc');if(g)openDet(D[+g.dataset.i])});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();const g=e.target.closest&&e.target.closest('.gc');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDet(D[+g.dataset.i])}});
 
-/* filters */
+/* ---------- compare ---------- */
+function openCmp(){
+  const r=D.filter(x=>picks.has(id(x)));if(r.length<2)return;
+  const row=(lab,f)=>`<tr><th>${lab}</th>${r.map(x=>`<td class="num">${f(x)}</td>`).join('')}</tr>`;
+  $('cmpin').innerHTML=`<div class="shd"><h2 id="ctitle">Side by side</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <div style="padding:8px 12px 0;overflow-x:auto"><table class="cmp"><thead><tr><td></td>${r.map(x=>`<td><div class="ph">${img(x)}</div><div style="margin-top:6px;font-weight:600">${esc(short(x.a))}</div></td>`).join('')}</tr></thead><tbody>
+  ${row('Price',x=>gbp(x.p))}${row('Monthly',x=>gbp(monthly(x.p)))}${row('Cash needed',x=>gbp(cash(x.p)))}${row('Price check',x=>`<span class="v-${verdict(x).c}">${esc(verdict(x).s)}</span>`)}
+  ${row('Offer around',x=>x.off?gbp(x.off.e):'–')}${row('Bedrooms',x=>x.b)}${row('Type',x=>esc(typeName(x)))}${row('Size',x=>x.sq?x.sq.toLocaleString('en-GB')+' sq ft':'–')}
+  ${row('St Helen\'s',x=>x.tt?.sh!=null?x.tt.sh+' min':'–')}${row('Wath Academy',x=>x.tt?.wa!=null?x.tt.wa+' min':'–')}${row('Listed',x=>esc(age(x)))}
+  ${row('Council tax',x=>x.det?.ct?'Band '+esc(x.det.ct):'–')}${row('Tenure',x=>x.det?.ten?esc(x.det.ten.toLowerCase()):'–')}
+  ${row(esc(ME||'Your')+' score',x=>{const a=avg(noteOf(x,ME));return a?a.toFixed(1)+'/5':'–'})}${shared()?row(esc(OTHER())+' score',x=>{const a=avg(noteOf(x,OTHER()));return a?a.toFixed(1)+'/5':'–'}):''}
+  </tbody></table></div>`;
+  $('cmpS').classList.add('open');
+}
+
+/* ---------- filters ---------- */
 const chips=(el,items,on,click)=>{el.innerHTML=items.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${on(v)}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){click(b.dataset.v);shown=24;saveAll();render()}}};
-const PR=[0,250000,300000,350000,400000,450000,500000,600000,750000];
-$('maxp').innerHTML=PR.map(p=>`<option value="${p}">${p?'Up to '+k(p):'No limit'}</option>`).join('');
+const opt=(arr,f)=>arr.map(v=>`<option value="${v}">${f(v)}</option>`).join('');
+$('maxp').innerHTML=opt([0,250000,300000,350000,400000,450000,500000,600000],p=>p?'Up to '+k(p):'Any');
+$('maxm').innerHTML=opt([0,1200,1400,1600,1800,2000,2300,2600,3000],p=>p?'Up to '+gbp(p):'Any');
+$('dep').innerHTML=opt([5,10,15,20,25],v=>v+'%');$('rate').innerHTML=opt([4,4.5,5,5.5,6,6.5,7,7.5,8],v=>v+'%');$('term').innerHTML=opt([20,25,30,35],v=>v+' years');
 function drawFilters(){
   chips($('fbeds'),[['4','4+'],['5','5+'],['6','6+']],v=>+v===st.beds,v=>st.beds=+v);
   chips($('ftypes'),['Detached','Semi-detached','Terraced / townhouse','Bungalow'].map(t=>[t,t]),v=>st.types.has(v),v=>{st.types.has(v)?st.types.delete(v):st.types.add(v)});
-  chips($('fopts'),[['good','Good price'],['red','Price cut'],['long','Listed 3+ months'],['cf','Chain free'],['nonb','No new builds'],['noauc','No auctions or leasehold']],v=>st.o.has(v),v=>{st.o.has(v)?st.o.delete(v):st.o.add(v)});
-  $('radv').textContent=st.rad;$('rad').value=st.rad;$('maxp').value=st.max;if(document.activeElement!==$('q'))$('q').value=st.q;
+  chips($('fopts'),[['good','Good price'],['red','Price cut'],['long','Listed 3+ months'],['cf','Chain free'],['school','Near both schools'],['nonb','No new builds'],['noauc','No auctions or leasehold']],v=>st.o.has(v),v=>{st.o.has(v)?st.o.delete(v):st.o.add(v)});
+  $('radv').textContent=st.rad;$('rad').value=st.rad;$('maxp').value=st.max;$('maxm').value=st.maxm;$('dep').value=st.dep;$('rate').value=st.rate;$('term').value=st.term;
+  if(document.activeElement!==$('q'))$('q').value=st.q;
 }
 $('rad').oninput=e=>{st.rad=+e.target.value;shown=24;saveAll();render()};
-$('maxp').onchange=e=>{st.max=+e.target.value;shown=24;saveAll();render()};
+for(const [f,key] of [['maxp','max'],['maxm','maxm'],['dep','dep'],['rate','rate'],['term','term']])$(f).onchange=e=>{st[key]=+e.target.value;shown=24;saveAll();render()};
 $('q').oninput=e=>{st.q=e.target.value;shown=24;saveAll();render()};
-$('reset').onclick=()=>{st=Object.assign({},DEF,{types:new Set(DEF.types),o:new Set()});saveAll();render()};
+$('reset').onclick=()=>{const keep={dep:st.dep,rate:st.rate,term:st.term};st=Object.assign({},DEF,keep,{types:new Set(DEF.types),o:new Set()});newsF=null;saveAll();render()};
 $('openF').onclick=()=>$('filt').classList.add('open');
-$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();window.scrollTo(0,0)};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;picks.clear();render();window.scrollTo(0,0)};
 
 function counts(){
-  $('nstar').textContent=stars.size;const m=D.filter(isMatch).length;$('nmatch').textContent=m;$('tabm').hidden=!shared();
-  $('syncline').innerHTML=shared()?`Swiping as <b>${esc(ME)}</b>${syncErr?' · offline, will catch up':' · synced with '+esc(PARTNER())} <button type="button" id="swapwho">Switch person</button>`:KEY?'':'Likes are saved on this phone only.';
+  $('nstar').textContent=stars.size;$('nmatch').textContent=D.filter(isMatch).length;$('tabm').hidden=!shared();$('tabm').classList.toggle('hot',D.some(isMatch));
+  $('who').textContent=shared()?'· '+ME:'';
+  const t=AT?new Date(AT).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
+  $('syncline').innerHTML=(shared()?`Looking as <b>${esc(ME)}</b>${syncErr?', offline for now':', in sync with '+esc(OTHER())}. <button type="button" id="swapwho">Switch</button><br>`:'')+(t?`Listings checked ${t}.`:'');
   if($('swapwho'))$('swapwho').onclick=()=>{$('filt').classList.remove('open');$('whosheet').classList.add('open')};
 }
 function render(){
   drawFilters();
-  const n=filt(false).length;
-  $('count').textContent=`${n} houses · ${st.rad} mi`;$('showN').textContent=`Show ${n} houses`;  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.v===view);
+  const n=filt(false).length;$('showN').textContent=`Show ${n} houses`;
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.v===view);
   counts();
+  $('newsbar').innerHTML=(view==='swipe'||view==='browse')?newsHTML()+(noPh?'<p class="note">Photos can\'t load inside this preview. Open the app from your link to see them.</p>':''):'';
   for(const v of ['swipe','browse','matches','stars','map'])$(v).hidden=v!==view;
   ({swipe:drawSwipe,browse:drawBrowse,matches:drawMatches,stars:drawStars,map:drawMap})[view]();
-  $('phnote').hidden=!noPh||view==='map';
 }
-$('swipe').innerHTML='<p class="empty">Fetching houses…</p>';
 $('whosheet').onclick=e=>{const b=e.target.closest('[data-who]');if(!b)return;
   if(ME&&ME!==b.dataset.who){stars=new Set();passed=new Set();synced=true}
   ME=b.dataset.who;S('hh_who',ME);$('whosheet').classList.remove('open');pull();render()};
 if(KEY&&!ME)$('whosheet').classList.add('open');
-fetch('listings.json').then(r=>r.json()).then(j=>{D=j;render();pull()}).catch(()=>{$('swipe').innerHTML='<p class="empty">Couldn\'t load the houses. Try reloading the page.</p>'});
+$('swipe').innerHTML='<div class="empty"><p class="mute" style="margin:0">Loading houses…</p></div>';
+const load=async()=>{
+  try{const r=await fetch(`${SB}/storage/v1/object/public/data/listings.json?d=${new Date().toISOString().slice(0,13)}`);if(!r.ok)throw 0;const j=await r.json();return{list:j.list,at:j.at}}
+  catch(e){const r=await fetch('listings.json');const j=await r.json();return Array.isArray(j)?{list:j,at:null}:{list:j.list,at:j.at}}};
+load().then(j=>{D=j.list;AT=j.at;render();pull()}).catch(()=>{$('swipe').innerHTML='<div class="empty"><h2>Couldn\'t load the houses</h2><p class="mute">Check your signal and reload the page.</p></div>'});
 }
 </script>
 </body>
