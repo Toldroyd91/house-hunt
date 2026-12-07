@@ -35,8 +35,8 @@ a{color:var(--slate)}
 .logo i{display:inline-grid;place-items:center;background:var(--brick);color:#fff;font-style:normal;padding:2px 7px 1px;border-radius:3px;font-size:15px}
 .count{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
 .fbtn{min-height:42px;padding:6px 14px;border-radius:21px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap}
-.tabs{display:flex;gap:4px;padding-bottom:8px;overflow-x:auto}
-.tabs button{flex:none;min-height:40px;padding:6px 12px;font-size:15px;border:0;border-radius:20px;background:none;font-weight:600;color:var(--mute)}
+.tabs{display:flex;gap:2px;padding-bottom:8px;overflow-x:auto}
+.tabs button{flex:none;min-height:40px;padding:6px 8px;font-size:15px;border:0;border-radius:20px;background:none;font-weight:600;color:var(--mute)}
 .tabs button[aria-selected=true]{background:var(--chip);color:var(--ink)}
 .tabs b{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--brick);color:#fff;font-size:12px;line-height:20px}
 @media(max-width:420px){.count{display:none}.logo{margin-right:auto}}
@@ -49,8 +49,9 @@ a{color:var(--slate)}
   </div>
   <div class="wrap tabs" role="tablist" id="tabs">
     <button role="tab" data-v="swipe" aria-selected="true">Swipe</button>
-    <button role="tab" data-v="browse" aria-selected="false">Browse all</button>
-    <button role="tab" data-v="stars" aria-selected="false">Shortlist<b id="nstar">0</b></button>
+    <button role="tab" data-v="matches" aria-selected="false" id="tabm" hidden>Matches<b id="nmatch">0</b></button>
+    <button role="tab" data-v="stars" aria-selected="false">Liked<b id="nstar">0</b></button>
+    <button role="tab" data-v="browse" aria-selected="false">All</button>
     <button role="tab" data-v="map" aria-selected="false">Map</button>
   </div>
 </header>
@@ -115,6 +116,7 @@ a{color:var(--slate)}
 .more{display:block;margin:6px auto 30px;min-height:48px;padding:10px 24px;border-radius:24px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 </style>
 <section id="browse" class="wrap view" hidden></section>
+<section id="matches" class="wrap view" hidden></section>
 <section id="stars" class="wrap view" hidden></section>
 
 <style>
@@ -160,6 +162,17 @@ dl.f dt{color:var(--mute)}dl.f dd{margin:0}
 .btns a,.btns button{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:23px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600;color:var(--ink)}
 .btns .pri{background:var(--brick);border-color:var(--brick);color:#fff}
 </style>
+<style>
+.who{display:grid;gap:12px;padding:20px 16px 28px;text-align:center}
+.who h2{font-size:34px}
+.who .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.who .two button{min-height:96px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-family:'Barlow Condensed';font-weight:800;font-size:34px}
+.who .two button:first-child{background:var(--brick);border-color:var(--brick);color:#fff}
+.syncline{font-size:14px;color:var(--mute);padding:12px 16px 0}
+.syncline button{border:0;background:none;color:var(--slate);text-decoration:underline;padding:6px 4px;min-height:36px}
+.tl .m{background:#1d7349;color:#fff}
+</style>
+<div class="sheet" id="whosheet" role="dialog" aria-modal="true" aria-labelledby="whot"><div class="in"><div class="who"><h2 id="whot">Who's swiping?</h2><p class="small">Pick once on this phone. Both your likes stay in sync, and any house you both like shows up in Matches.</p><div class="two"><button type="button" data-who="Tom">Tom</button><button type="button" data-who="Laura">Laura</button></div></div></div></div>
 <div class="sheet" id="det" role="dialog" aria-modal="true" aria-labelledby="dtitle"><div class="in" id="detin"></div></div>
 
 <style>
@@ -179,6 +192,7 @@ input[type=range]{width:100%;accent-color:var(--brick);height:34px}
 </style>
 <div class="sheet" id="filt" role="dialog" aria-modal="true" aria-labelledby="ftitle"><div class="in">
   <div class="shd"><h2 id="ftitle">What are we after?</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="syncline" id="syncline"></div>
   <div class="fsec"><label class="lab" for="rad">How far from Hoyland</label><div class="big"><span id="radv">5</span> miles</div><input id="rad" type="range" min="1" max="6.5" step="0.5" value="5"></div>
   <div class="fsec"><span class="lab">Bedrooms</span><div class="chips" id="fbeds"></div></div>
   <div class="fsec"><span class="lab">House type</span><div class="chips" id="ftypes"></div></div>
@@ -212,6 +226,30 @@ const DEF={rad:5,beds:4,types:['Detached','Semi-detached','Terraced / townhouse'
 let st=Object.assign({},DEF,L('hh_f',{}));st.types=new Set(st.types);st.o=new Set(st.o);
 const saveAll=()=>{S('hh_f',{...st,types:[...st.types],o:[...st.o]});S('hh_stars',[...stars]);S('hh_pass',[...passed])};
 const id=x=>x.l[0].url;
+
+/* Tom & Laura sync (Supabase); only active with the private #k= link */
+const SB='https://iluktwzdufsquhpjkwne.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsdWt0d3pkdWZzcXVocGprd25lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTM2ODksImV4cCI6MjExMjIyOTY4OX0.GpcG9iJwOlbDJU3NnyQohhGuqK-eEMETGlghkAS5Hps';
+{const m=location.hash.match(/k=([\w-]+)/);if(m){S('hh_k',m[1]);try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+let KEY=L('hh_k',''),ME=L('hh_who',''),theirLikes=new Set(),synced=false,syncErr=false;
+const PARTNER=()=>ME==='Tom'?'Laura':'Tom';
+const shared=()=>!!(KEY&&ME);
+const rpc=(fn,body)=>fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()});
+const push=(h,liked)=>{if(shared())rpc('hh_swipe',{p_code:KEY,p_who:ME,p_house:h,p_liked:liked}).catch(()=>{syncErr=true})};
+const isMatch=x=>stars.has(id(x))&&theirLikes.has(id(x));
+async function pull(){
+  if(!shared())return;
+  try{
+    const rows=await rpc('hh_all',{p_code:KEY});syncErr=false;
+    const mL=new Set(),mP=new Set(),tL=new Set();
+    for(const r of rows){if(r.who===ME)(r.liked?mL:mP).add(r.house);else if(r.liked)tL.add(r.house)}
+    if(!synced){for(const h of stars)if(!mL.has(h)&&!mP.has(h)){push(h,true);mL.add(h)}for(const h of passed)if(!mL.has(h)&&!mP.has(h)){push(h,false);mP.add(h)}}
+    stars=mL;passed=mP;theirLikes=tL;synced=true;saveAll();
+    if(view==='swipe'&&$('card')&&!busy)counts();else if(!busy&&!document.querySelector('#det.open'))render();
+  }catch(e){syncErr=true;counts()}
+}
+setInterval(pull,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+
 
 /* a drawn house of the right type, shown when a photo can't load */
 function house(x){
@@ -272,20 +310,22 @@ function filt(skip){
   if(st.o.has('nonb'))r=r.filter(x=>!x.nb);
   if(st.o.has('noauc'))r=r.filter(x=>!odd(x)&&!x.f.includes('Leasehold'));
   if(skip)r=r.filter(x=>!passed.has(id(x))&&!stars.has(id(x)));
+  const pl=skip&&theirLikes.size?(x=>theirLikes.has(id(x))?0:1):null;
   const sc=x=>odd(x)?999:(verdict(x).pc??50);
   const SO={v:(a,b)=>sc(a)-sc(b),d:(a,b)=>a.d-b.d,p:(a,b)=>a.p-b.p,ph:(a,b)=>b.p-a.p,dy:(a,b)=>(b.dy??-1)-(a.dy??-1),n:(a,b)=>(a.dy??1e4)-(b.dy??1e4)};
-  return r.sort(SO[st.sort]||SO.v);
+  r.sort(SO[st.sort]||SO.v);
+  return pl?r.sort((a,b)=>pl(a)-pl(b)):r;
 }
 
 /* swipe */
 function drawSwipe(){
   const r=filt(true),el=$('swipe');
   if(!r.length){el.innerHTML=`<div class="done"><h2>That's the lot!</h2><p class="small">You've been through every house that matches. ${stars.size} on the shortlist.</p><button type="button" id="again">Bring back the ones we passed</button></div>`;
-    $('again').onclick=()=>{passed.clear();saveAll();render()};return}
+    $('again').onclick=()=>{for(const h of passed)push(h,null);passed.clear();saveAll();render()};return}
   const x=r[0],n=!noPh&&x.im?x.im.length:0;if(photo>=n)photo=0;
   el.innerHTML=`<div class="deck"><article class="sc" id="card">
    <div class="stamp yes" id="sy">ON OUR LIST</div><div class="stamp no" id="sn">NOT FOR US</div>
-   <div class="ph">${img(x,photo,1)}<div class="tl">${x.nb?'<span>New home</span>':''}${isRed(x)?'<span class="r">Reduced</span>':''}</div>${n>1?`<span class="pn">${photo+1} / ${n}</span><div class="dots">${x.im.map((_,i)=>`<i class="${i===photo?'on':''}"></i>`).join('')}</div><button class="tap l" type="button" aria-label="Previous photo" data-ph="-1"></button><button class="tap r" type="button" aria-label="Next photo" data-ph="1"></button>`:''}</div>
+   <div class="ph">${img(x,photo,1)}<div class="tl">${shared()&&theirLikes.has(id(x))?`<span class="m">♥ ${PARTNER()} likes this</span>`:''}${x.nb?'<span>New home</span>':''}${isRed(x)?'<span class="r">Reduced</span>':''}</div>${n>1?`<span class="pn">${photo+1} / ${n}</span><div class="dots">${x.im.map((_,i)=>`<i class="${i===photo?'on':''}"></i>`).join('')}</div><button class="tap l" type="button" aria-label="Previous photo" data-ph="-1"></button><button class="tap r" type="button" aria-label="Next photo" data-ph="1"></button>`:''}</div>
    <div class="body"><div><div class="price">${gbp(x.p)}</div><div class="q">${esc(x.q||'Asking price')}</div></div>
    <div class="ad">${esc(x.a)}</div><div class="meta">${meta(x)}</div>${pills(x)}
    ${x.off?`<p class="small">Offer guide: open at <b>${gbp(x.off.o)}</b>, likely to settle near <b>${gbp(x.off.e)}</b></p>`:''}</div>
@@ -304,15 +344,15 @@ function drawSwipe(){
 let busy=false;
 function decide(x,yes){
   const card=$('card');if(!card||busy)return;busy=true;
-  const s=$(yes?'sy':'sn');s.style.opacity='';s.classList.add('show');
-  (yes?stars:passed).add(id(x));saveAll();photo=0;
-  setTimeout(()=>{card.style.transform=`translateX(${yes?140:-140}%) rotate(${yes?18:-18}deg)`},280);
-  setTimeout(()=>{busy=false;render()},540);
+  const s=$(yes?'sy':'sn');const match=yes&&shared()&&theirLikes.has(id(x));if(match){s.textContent="IT'S A MATCH!";s.style.color='#1d7349'}s.style.opacity='';s.classList.add('show');
+  (yes?stars:passed).add(id(x));push(id(x),yes);saveAll();photo=0;
+  setTimeout(()=>{card.style.transform=`translateX(${yes?140:-140}%) rotate(${yes?18:-18}deg)`},match?800:280);
+  setTimeout(()=>{busy=false;render()},match?1100:540);
 }
 document.addEventListener('keydown',e=>{if(view!=='swipe'||document.querySelector('.sheet.open'))return;const x=filt(true)[0];if(!x)return;if(e.key==='ArrowRight')decide(x,true);if(e.key==='ArrowLeft')decide(x,false)});
 
 /* browse + shortlist */
-const gcard=x=>`<button type="button" class="gc${stars.has(id(x))?' st':''}" data-i="${D.indexOf(x)}"><div class="ph">${img(x)}<div class="tl">${stars.has(id(x))?'<span class="r">★ Shortlisted</span>':''}${x.nb?'<span>New home</span>':''}</div>${!noPh&&x.im&&x.im.length>1?`<span class="pn">${x.im.length} photos</span>`:''}</div>
+const gcard=x=>`<button type="button" class="gc${stars.has(id(x))?' st':''}" data-i="${D.indexOf(x)}"><div class="ph">${img(x)}<div class="tl">${isMatch(x)?'<span class="m">♥ Match</span>':stars.has(id(x))?'<span class="r">★ Liked</span>':shared()&&theirLikes.has(id(x))?`<span class="m">♥ ${PARTNER()}</span>`:''}${x.nb?'<span>New home</span>':''}</div>${!noPh&&x.im&&x.im.length>1?`<span class="pn">${x.im.length} photos</span>`:''}</div>
   <div class="body"><div class="price">${gbp(x.p)}</div><div class="ad">${esc(x.a)}</div><div class="meta">${meta(x)}</div>${pills(x,4)}</div></button>`;
 const SORTS=[['v','Best price first'],['d','Closest first'],['p','Cheapest first'],['ph','Most expensive first'],['dy','Listed longest (most haggle room)'],['n','Newest listings']];
 function drawBrowse(){
@@ -322,9 +362,14 @@ function drawBrowse(){
   $('sort').onchange=e=>{st.sort=e.target.value;saveAll();render()};
   if($('more'))$('more').onclick=()=>{shown+=24;drawBrowse()};
 }
+function drawMatches(){
+  const r=D.filter(isMatch).sort((a,b)=>a.p-b.p);
+  const waiting=D.filter(x=>theirLikes.has(id(x))&&!stars.has(id(x))&&!passed.has(id(x))).length;
+  $('matches').innerHTML=r.length?`<p class="small" style="padding-top:14px">You both liked these. Cheapest first. These are the ones to book viewings for.</p><div class="grid">${r.map(gcard).join('')}</div>`:`<div class="done"><h2>No matches yet</h2><p class="small">When you and ${esc(PARTNER())} both like a house, it lands here.${waiting?` ${esc(PARTNER())} has liked ${waiting} you haven't seen yet. They're at the front of your Swipe pile.`:''}</p></div>`;
+}
 function drawStars(){
   const r=D.filter(x=>stars.has(id(x))).sort((a,b)=>a.p-b.p);
-  $('stars').innerHTML=r.length?`<p class="small" style="padding-top:14px">Cheapest first. Tap one to see sold prices nearby and what to offer.</p><div class="grid">${r.map(gcard).join('')}</div>`:'<div class="done"><h2>Nothing here yet</h2><p class="small">Swipe right (or press ★) on houses you like and they land here, ready to compare.</p></div>';
+  $('stars').innerHTML=r.length?`<p class="small" style="padding-top:14px">${shared()?'Houses '+esc(ME)+' liked. ':''}Cheapest first. Tap one to see sold prices nearby and what to offer.</p><div class="grid">${r.map(gcard).join('')}</div>`:'<div class="done"><h2>Nothing here yet</h2><p class="small">Swipe right (or press ★) on houses you like and they land here, ready to compare.</p></div>';
 }
 
 /* map */
@@ -351,7 +396,7 @@ function openDet(x){
   <div class="gal" id="gal">${n?x.im.map((u,i)=>`<div class="ph">${img(x,i,i<2)}</div>`).join(''):`<div class="ph">${house(x)}</div>`}</div>
   ${n>1?`<div class="galnav"><button type="button" data-g="-1" aria-label="Previous photo">‹</button><span id="gi">1 / ${n}</span><button type="button" data-g="1" aria-label="Next photo">›</button></div>`:''}
   <div class="sec">
-   <div><div class="q">${esc(x.q||'Asking price')}</div><div style="font-weight:600;font-size:18px">${esc(x.a)}</div><div class="small">${meta(x)}</div></div>
+   <div>${isMatch(x)?'<div class="pills"><span class="g">♥ You both like this one</span></div>':shared()&&theirLikes.has(id(x))?`<div class="pills"><span class="g">♥ ${esc(PARTNER())} likes this</span></div>`:''}<div class="q">${esc(x.q||'Asking price')}</div><div style="font-weight:600;font-size:18px">${esc(x.a)}</div><div class="small">${meta(x)}</div></div>
    ${pills(x)}
    <div class="box"><h3>${esc(v.s)}</h3><p class="small">${esc(v.l)}</p>
     ${x.sc&&!odd(x)?`<ul class="sold">${x.sc.ex.map(s=>`<li><span>${esc(s.a)} · ${s.b} bed · ${s.mi} mi · sold ${esc(s.d)}</span><b>${gbp(s.p)}</b></li>`).join('')}</ul>`:''}
@@ -363,17 +408,17 @@ function openDet(x){
     ${x.sq&&!x.psf?`<dt>Size</dt><dd>${x.sq.toLocaleString('en-GB')} sq ft</dd>`:''}
     ${x.f.length?`<dt>Mentions</dt><dd>${esc(x.f.join(', '))}</dd>`:''}
     <dt>Agent</dt><dd>${esc(x.ag||'')}${x.ph?`<br>${esc(x.ph)}`:''}</dd></dl></div>
-   <div class="btns"><button type="button" class="${on?'':'pri'}" id="dstar">${on?'★ Take off shortlist':'★ Add to shortlist'}</button>${x.ph?`<a href="tel:${esc(x.ph.replace(/\s/g,''))}">Call the agent</a>`:''}</div>
+   <div class="btns"><button type="button" class="${on?'':'pri'}" id="dstar">${on?'★ Unlike':'★ Like this one'}</button>${x.ph?`<a href="tel:${esc(x.ph.replace(/\s/g,''))}">Call the agent</a>`:''}</div>
    <div><p class="small" style="margin-bottom:6px">Full listing (floor plan, description, every photo):</p><div class="btns">${x.l.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.src)} ↗</a>`).join('')}</div></div>
   </div>`;
   $('det').classList.add('open');
-  $('dstar').onclick=()=>{on?stars.delete(id(x)):stars.add(id(x));passed.delete(id(x));saveAll();render();openDet(x)};
+  $('dstar').onclick=()=>{on?stars.delete(id(x)):stars.add(id(x));passed.delete(id(x));push(id(x),on?null:true);saveAll();render();openDet(x)};
   const gal=$('gal');
   $('detin').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gal.scrollBy({left:gal.clientWidth*b.dataset.g,behavior:'smooth'}));
   gal.onscroll=()=>{if($('gi'))$('gi').textContent=`${Math.round(gal.scrollLeft/gal.clientWidth)+1} / ${n}`};
 }
-const closeAll=()=>document.querySelectorAll('.sheet.open').forEach(s=>s.classList.remove('open'));
-document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('sheet'))closeAll();const g=e.target.closest('.gc');if(g)openDet(D[+g.dataset.i])});
+const closeAll=()=>document.querySelectorAll('.sheet.open:not(#whosheet)').forEach(s=>s.classList.remove('open'));
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||(e.target.classList.contains('sheet')&&e.target.id!=='whosheet'))closeAll();const g=e.target.closest('.gc');if(g)openDet(D[+g.dataset.i])});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 
 /* filters */
@@ -393,17 +438,26 @@ $('reset').onclick=()=>{st=Object.assign({},DEF,{types:new Set(DEF.types),o:new 
 $('openF').onclick=()=>$('filt').classList.add('open');
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();window.scrollTo(0,0)};
 
+function counts(){
+  $('nstar').textContent=stars.size;const m=D.filter(isMatch).length;$('nmatch').textContent=m;$('tabm').hidden=!shared();
+  $('syncline').innerHTML=shared()?`Swiping as <b>${esc(ME)}</b>${syncErr?' · offline, will catch up':' · synced with '+esc(PARTNER())} <button type="button" id="swapwho">Switch person</button>`:KEY?'':'Likes are saved on this phone only.';
+  if($('swapwho'))$('swapwho').onclick=()=>{$('filt').classList.remove('open');$('whosheet').classList.add('open')};
+}
 function render(){
   drawFilters();
   const n=filt(false).length;
-  $('count').textContent=`${n} houses · ${st.rad} mi`;$('showN').textContent=`Show ${n} houses`;$('nstar').textContent=stars.size;
-  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.v===view);
-  for(const v of ['swipe','browse','stars','map'])$(v).hidden=v!==view;
-  ({swipe:drawSwipe,browse:drawBrowse,stars:drawStars,map:drawMap})[view]();
+  $('count').textContent=`${n} houses · ${st.rad} mi`;$('showN').textContent=`Show ${n} houses`;  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.v===view);
+  counts();
+  for(const v of ['swipe','browse','matches','stars','map'])$(v).hidden=v!==view;
+  ({swipe:drawSwipe,browse:drawBrowse,matches:drawMatches,stars:drawStars,map:drawMap})[view]();
   $('phnote').hidden=!noPh||view==='map';
 }
 $('swipe').innerHTML='<p class="empty">Fetching houses…</p>';
-fetch('listings.json').then(r=>r.json()).then(j=>{D=j;render()}).catch(()=>{$('swipe').innerHTML='<p class="empty">Couldn\'t load the houses. Try reloading the page.</p>'});
+$('whosheet').onclick=e=>{const b=e.target.closest('[data-who]');if(!b)return;
+  if(ME&&ME!==b.dataset.who){stars=new Set();passed=new Set();synced=true}
+  ME=b.dataset.who;S('hh_who',ME);$('whosheet').classList.remove('open');pull();render()};
+if(KEY&&!ME)$('whosheet').classList.add('open');
+fetch('listings.json').then(r=>r.json()).then(j=>{D=j;render();pull()}).catch(()=>{$('swipe').innerHTML='<p class="empty">Couldn\'t load the houses. Try reloading the page.</p>'});
 }
 </script>
 </body>
