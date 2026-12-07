@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>S74 House Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a family's own house-hunting kit — friendly, quick, a bit cheeky, never salesy.
+   IDEA: the estate agent's For Sale board — red-and-white boards, slapped stamps, big condensed prices.
+   PICTURE: the listing photos themselves, full width; a drawn house of the right type when a photo can't load.
+   COLOUR and TYPE: Yorkshire stone ground, gritstone ink, brick red boards, slate. Barlow + Barlow Condensed.
+   LAYOUT: top bar, tabs (Swipe, Browse, Shortlist, Map), one big card or a photo grid, details in a sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#141619);--card:light-dark(#fffdf8,#1d2024);--ink:light-dark(#211f1b,#eeeae1);--mute:light-dark(#6a655b,#a39e94);--line:light-dark(#dcd4c4,#32363c);--brick:#c0392b;--brickd:light-dark(#9e2c20,#ff806b);--slate:light-dark(#38505f,#93b6cb);--good:light-dark(#1d7349,#62d39c);--warn:light-dark(#a3531a,#f2a465);--chip:light-dark(#ebe4d5,#292d33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+a{color:var(--slate)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(3.5vw,12px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Barlow Condensed';font-weight:800;font-size:22px;white-space:nowrap}
+.logo i{display:inline-grid;place-items:center;background:var(--brick);color:#fff;font-style:normal;padding:2px 7px 1px;border-radius:3px;font-size:15px}
+.count{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.fbtn{min-height:42px;padding:6px 14px;border-radius:21px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap}
+.tabs{display:flex;gap:4px;padding-bottom:8px;overflow-x:auto}
+.tabs button{flex:none;min-height:40px;padding:6px 12px;font-size:15px;border:0;border-radius:20px;background:none;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--chip);color:var(--ink)}
+.tabs b{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--brick);color:#fff;font-size:12px;line-height:20px}
+@media(max-width:420px){.count{display:none}.logo{margin-right:auto}}
+</style>
+<header class="bar">
+  <div class="wrap">
+    <div class="logo"><i>FOR SALE</i>S74 house hunt</div>
+    <span class="count" id="count"></span>
+    <button class="fbtn" id="openF" type="button">Filters</button>
+  </div>
+  <div class="wrap tabs" role="tablist" id="tabs">
+    <button role="tab" data-v="swipe" aria-selected="true">Swipe</button>
+    <button role="tab" data-v="browse" aria-selected="false">Browse all</button>
+    <button role="tab" data-v="stars" aria-selected="false">Shortlist<b id="nstar">0</b></button>
+    <button role="tab" data-v="map" aria-selected="false">Map</button>
+  </div>
+</header>
+
+<style>
+.ph{position:relative;aspect-ratio:4/3;background:var(--chip);overflow:hidden}
+.ph img,.ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .pn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:2px 8px;border-radius:10px}
+.ph .tl{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tl span{background:#fff;color:#211f1b;font-size:13px;font-weight:700;padding:3px 8px;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tl .r{background:var(--brick);color:#fff}
+.price{font-family:'Barlow Condensed';font-weight:800;font-size:34px;line-height:1;white-space:nowrap}
+.q{font-size:13px;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills span{font-size:13px;font-weight:600;padding:3px 9px;border-radius:12px;background:var(--chip);white-space:nowrap}
+.pills .g{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.pills .w{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.pills .b{background:color-mix(in srgb,var(--brick) 16%,transparent);color:var(--brickd)}
+.small{font-size:14px;color:var(--mute);margin:0}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+</style>
+
+<style>
+#swipe{padding:14px max(3.5vw,12px) 30px}
+.deck{position:relative;max-width:520px;margin:0 auto}
+.sc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);touch-action:pan-y;user-select:none;transition:transform .25s ease}
+.sc.drag{transition:none}
+.sc .body{padding:14px 16px 16px;display:grid;gap:8px}
+.sc .ad{font-weight:600;font-size:17px}
+.sc .meta{color:var(--mute);font-size:15px}
+.tap{position:absolute;top:0;bottom:0;width:35%;background:none;border:0}
+.tap.l{left:0}.tap.r{right:0}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}.dots i.on{background:#fff}
+.stamp{position:absolute;top:18%;left:50%;z-index:3;padding:6px 16px;border:5px solid currentColor;border-radius:6px;font-family:'Barlow Condensed';font-weight:800;font-size:38px;white-space:nowrap;background:rgba(255,253,248,.93);opacity:0;transform:translateX(-50%) rotate(-12deg) scale(1.4);pointer-events:none}
+.stamp.yes{color:var(--brick)}.stamp.no{color:#55606a;transform:translateX(-50%) rotate(10deg) scale(1.4)}
+.stamp.show{opacity:1;transform:translateX(-50%) rotate(-12deg) scale(1);transition:all .18s cubic-bezier(.3,1.6,.6,1)}
+.stamp.no.show{transform:translateX(-50%) rotate(10deg) scale(1)}
+.acts{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:10px;max-width:520px;margin:14px auto 0}
+.acts button{min-height:56px;border-radius:28px;font-weight:700;font-size:16px;border:2px solid var(--ink);background:var(--card)}
+.acts .yes{background:var(--brick);border-color:var(--brick);color:#fff}
+.hint{text-align:center;color:var(--mute);font-size:14px;margin:10px auto 0;max-width:520px}
+.done{max-width:520px;margin:30px auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 20px}
+.done h2{font-size:30px;margin-bottom:6px}
+.done button{margin-top:14px;min-height:48px;padding:8px 20px;border-radius:24px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.phnote{margin:12px auto 0;max-width:520px;font-size:14px;background:var(--chip);border-radius:10px;padding:10px 12px;color:var(--ink)}
+</style>
+<main>
+<p class="phnote wrap" id="phnote" hidden>Listing photos can't load inside this Claude preview, so you're seeing a drawing of each house type. Real photos show in the full version once it’s published, and on every listing through the site buttons.</p>
+<section id="swipe" class="view"></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;padding:14px 0 10px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column}
+.gc .body{padding:10px 12px 12px;display:grid;gap:5px}
+.gc .price{font-size:28px}
+.gc .ad{font-weight:600;font-size:15px}
+.gc .meta{font-size:14px;color:var(--mute)}
+.gc.st{outline:3px solid var(--brick)}
+.sortrow{display:flex;gap:10px;align-items:center;padding-top:14px;flex-wrap:wrap}
+.sortrow select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 10px;font-size:16px}
+.more{display:block;margin:6px auto 30px;min-height:48px;padding:10px 24px;border-radius:24px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+</style>
+<section id="browse" class="wrap view" hidden></section>
+<section id="stars" class="wrap view" hidden></section>
+
+<style>
+#map .fig{position:relative;aspect-ratio:1/1;max-height:78vh;margin:14px auto 30px;max-width:760px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+#map .key{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#map circle.h{cursor:pointer}
+</style>
+<section id="map" class="wrap view" hidden>
+  <div class="fig"><svg id="msvg" role="img" aria-label="Houses plotted by distance from Hoyland. Tap a dot to open it."></svg>
+  <div class="key"><span><i style="background:var(--good)"></i>Good price</span><span><i style="background:var(--slate)"></i>Fair</span><span><i style="background:var(--warn)"></i>Pricey</span><span><i style="background:var(--brick)"></i>Shortlisted</span></div></div>
+</section>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(10,10,10,.5)}
+.sheet.open{display:block}
+.sheet .in{position:absolute;inset:auto 0 0 0;max-height:94vh;overflow-y:auto;background:var(--bg);border-radius:16px 16px 0 0;padding-bottom:24px;animation:up .22s ease}
+@media(min-width:900px){.sheet .in{inset:3vh auto 3vh 50%;width:760px;transform:translateX(-50%);border-radius:16px}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.shd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.shd h2{font-size:26px}
+.x{min-width:44px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px}
+.gal>div{flex:0 0 100%;scroll-snap-align:center}
+.galnav{display:flex;justify-content:space-between;padding:6px 14px 0;color:var(--mute);font-size:14px;align-items:center}
+.galnav button{min-width:48px;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.sec{padding:12px 16px 0;display:grid;gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.box h3{font-size:22px;margin-bottom:6px}
+.offer{border:2px dashed var(--brick)}
+.offer .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
+.offer .nums div{background:var(--chip);border-radius:8px;padding:8px 10px}
+.offer .nums b{display:block;font-family:'Barlow Condensed';font-size:28px;line-height:1.05;white-space:nowrap}
+.offer .nums span{font-size:13px;color:var(--mute)}
+dl.f{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:15px}
+dl.f dt{color:var(--mute)}dl.f dd{margin:0}
+.sold{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.sold li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}
+.sold b{white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns a,.btns button{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:23px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600;color:var(--ink)}
+.btns .pri{background:var(--brick);border-color:var(--brick);color:#fff}
+</style>
+<div class="sheet" id="det" role="dialog" aria-modal="true" aria-labelledby="dtitle"><div class="in" id="detin"></div></div>
+
+<style>
+.fsec{padding:14px 16px 0}
+.lab{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.big{font-family:'Barlow Condensed';font-size:42px;font-weight:800;color:var(--brickd);line-height:1}
+input[type=range]{width:100%;accent-color:var(--brick);height:34px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;padding:6px 14px;border-radius:21px;border:1px solid var(--line);background:var(--chip)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fsec select,.fsec input[type=search]{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+.fgo{position:sticky;bottom:0;padding:14px 16px;background:var(--bg);display:flex;gap:10px}
+.fgo button{flex:1;min-height:52px;border-radius:26px;font-weight:700;border:1px solid var(--ink);background:var(--card)}
+.fgo .pri{background:var(--brick);border-color:var(--brick);color:#fff}
+.note{font-size:14px;color:var(--mute);padding:14px 16px 0}
+.note summary{font-weight:600;color:var(--ink);min-height:32px;cursor:pointer}
+</style>
+<div class="sheet" id="filt" role="dialog" aria-modal="true" aria-labelledby="ftitle"><div class="in">
+  <div class="shd"><h2 id="ftitle">What are we after?</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="fsec"><label class="lab" for="rad">How far from Hoyland</label><div class="big"><span id="radv">5</span> miles</div><input id="rad" type="range" min="1" max="6.5" step="0.5" value="5"></div>
+  <div class="fsec"><span class="lab">Bedrooms</span><div class="chips" id="fbeds"></div></div>
+  <div class="fsec"><span class="lab">House type</span><div class="chips" id="ftypes"></div></div>
+  <div class="fsec"><label class="lab" for="maxp">Top budget</label><select id="maxp"></select></div>
+  <div class="fsec"><span class="lab">Only show</span><div class="chips" id="fopts"></div></div>
+  <div class="fsec"><label class="lab" for="q">Street, village or agent</label><input id="q" type="search" placeholder="e.g. Elsecar, Birdwell, Haybrook"></div>
+  <details class="note"><summary>How the numbers work</summary>
+    <p><b>Distance</b> is a straight line from the middle of Hoyland. Past about 5.5 miles the list thins out, because the sites measure from the edge of S74.</p>
+    <p><b>Days listed</b> is the earliest date any site shows. Agents sometimes re-list a house so it looks new.</p>
+    <p><b>Price check.</b> For detached houses it uses real sold prices (Land Registry, via Rightmove) of detached homes with the same bedrooms that sold within 1.5 to 4 miles in the last year. For other types there isn't enough sold data yet, so it compares with similar homes for sale nearby. Neither can see condition, plot size or extensions, so treat it as a guide, not a valuation.</p>
+    <p><b>Offer guide.</b> It starts 3% under asking for a new listing, rising to 9% for one listed 6+ months. It adds 1% if the price has already been cut, and up to 3% if priced well above the comparison (less if it's already cheap). "Settle near" is halfway back to the asking price. New builds get a smaller figure because developers prefer to add extras. It's a rule of thumb, not advice.</p>
+    <p><b>Which site to use?</b> It doesn't matter. Every house on more than one site had the same price on each, and offers go to the agent, not the website.</p>
+    <p>Listings checked Sunday 6 December 2026. Your shortlist and passes are saved on this phone only.</p>
+  </details>
+  <div class="fgo"><button type="button" id="reset">Reset</button><button type="button" class="pri" data-close id="showN">Show houses</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const k=n=>n>=1e6?'£'+(n/1e6).toFixed(2).replace(/0$/,'')+'m':'£'+Math.round(n/1000)+'k';
+const fd=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const C={la:53.4985,ln:-1.4430};
+let D=[],view='swipe',shown=24,photo=0;
+const L=(key,def)=>{try{const v=localStorage.getItem(key);return v?JSON.parse(v):def}catch(e){return def}};
+const S=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
+let stars=new Set(L('hh_stars',[])),passed=new Set(L('hh_pass',[]));
+const DEF={rad:5,beds:4,types:['Detached','Semi-detached','Terraced / townhouse','Bungalow'],max:0,sort:'v',q:'',o:[]};
+let st=Object.assign({},DEF,L('hh_f',{}));st.types=new Set(st.types);st.o=new Set(st.o);
+const saveAll=()=>{S('hh_f',{...st,types:[...st.types],o:[...st.o]});S('hh_stars',[...stars]);S('hh_pass',[...passed])};
+const id=x=>x.l[0].url;
+
+/* a drawn house of the right type, shown when a photo can't load */
+function house(x){
+  const h=[...x.a].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+  const door=['#2f5d50','#7a2a2a','#2b3f5c','#c99a2e','#4b4b4b'][h%5],brick=['#b5654a','#a85a3f','#c08a62','#9c6b55','#cdb08a'][(h>>>3)%5];
+  const beds=Math.min(x.b,6);
+  const win=(cx,y)=>`<rect x="${cx-15}" y="${y}" width="30" height="34" fill="#eef4f7" stroke="#fff" stroke-width="4"/>`;
+  const unit=(x0,w,two,col,fade)=>{const top=two?96:150;let s=`<g${fade?' opacity=".4"':''}><rect x="${x0}" y="${top}" width="${w}" height="${236-top}" fill="${col}"/><path d="M${x0-8} ${top}L${x0+w/2} ${top-56}L${x0+w+8} ${top}Z" fill="#4a4440"/>`;
+    if(!fade){
+      if(two){const up=Math.min(4,Math.max(2,Math.ceil(beds/1.5)));for(let i=1;i<=up;i++)s+=win(x0+w*i/(up+1),top+18);s+=win(x0+w*.22,182)+win(x0+w*.78,182)}
+      else{const n=Math.max(3,beds);for(let i=1;i<=n+1;i++){const cx=x0+w*i/(n+2);if(Math.abs(cx-(x0+w/2))>30)s+=win(cx,168)}}
+      s+=`<rect x="${x0+w/2-16}" y="${two?186:182}" width="32" height="${two?50:54}" fill="${door}"/><rect x="${x0+w*.72}" y="${top-46}" width="14" height="28" fill="#5b524c"/>`}
+    return s+'</g>'};
+  let g=`<rect width="400" height="300" fill="#cfe1ea"/><circle cx="${330-(h%90)}" cy="58" r="22" fill="#f7e7b4"/><rect y="236" width="400" height="64" fill="#8daa6b"/><rect y="250" width="400" height="10" fill="#c9c2b2"/>`;
+  if(x.t==='Bungalow')g+=unit(60,280,0,brick);
+  else if(x.t==='Semi-detached')g+=unit(70,140,1,brick)+unit(210,130,1,'#9a958c',1);
+  else if(x.t==='Terraced / townhouse')g+=unit(10,120,1,'#9a958c',1)+unit(140,120,1,brick)+unit(270,120,1,'#9a958c',1);
+  else g+=unit(100,200,1,brick)+`<rect x="38" y="168" width="44" height="68" fill="#6f8f4f" rx="22"/><rect x="318" y="176" width="40" height="60" fill="#6f8f4f" rx="20"/>`;
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
+}
+let noPh=false,fails=0,oks=0;
+window.__ok=()=>{oks++};
+window.__fb=(el,i)=>{const t=document.createElement('template');t.innerHTML=house(D[i]);el.replaceWith(t.content.firstChild);if(++fails>=3&&!oks&&!noPh){noPh=true;render()}};
+const img=(x,i=0,eager)=>!noPh&&x.im&&x.im[i]?`<img src="${esc(x.im[i])}" alt="Photo ${i+1} of ${esc(x.a)}" referrerpolicy="no-referrer" ${eager?'':'loading="lazy"'} onload="__ok()" onerror="__fb(this,${D.indexOf(x)})">`:house(x);
+
+/* price verdict */
+const odd=x=>x.f.includes('Auction')||x.f.includes('Shared ownership')||(x.sc?x.sc.pc<=-35:(x.v!=null&&x.v<=-40));
+function verdict(x){
+  if(odd(x))return{c:'w',s:'Check this one',l:'Very cheap for its size. Usually an auction guide, a project, or a part-share. Read the listing before getting excited.'};
+  if(x.sc){const p=x.sc.pc,c=p<=5?'g':p<=25?'n':'w';
+    return{c,s:p<=5?'Good price':p<=25?'Fair price':'Pricey',pc:p,l:`${p>0?p+'% above':Math.abs(p)+'% below'} ${k(x.sc.m)}, the middle price of ${x.sc.n} ${x.b>=5?'5+':x.b}-bed detached homes that actually sold within ${x.sc.r} miles in the last year. Nearest sales:`}}
+  if(x.v!=null){const p=x.v,c=p<=-10?'g':p<10?'n':'w';
+    if(c==='g'&&x.psf&&x.psf>=x.apsf*1.1)return{c:'n',s:'Cheap, but small',pc:p,l:`${Math.abs(p)}% under similar homes for sale, but £${x.psf} per sq ft is above the £${x.apsf} typical nearby.`};
+    return{c,s:c==='g'?'Good price':c==='n'?'Fair price':'Pricey',pc:p,l:`${p>0?p+'% above':Math.abs(p)+'% below'} ${k(x.cm)}, the middle asking price of ${x.cn} similar homes for sale within ${x.cr} miles.`}}
+  return{c:'n',s:'No comparison',l:'Not enough similar homes nearby to compare.'};
+}
+const age=x=>x.dy==null?(x.oa||''):x.dy<14?'Just listed':x.dy<60?`${x.dy} days listed`:`${Math.round(x.dy/30.4)} months listed`;
+const isRed=x=>!!(x.rd||/Reduced/.test(x.oa||''));
+function pills(x,lim){
+  const v=verdict(x),p=[`<span class="${v.c==='g'?'g':v.c==='w'?'w':''}">${esc(v.s)}</span>`,`<span>${esc(age(x))}</span>`];
+  if(isRed(x))p.push(`<span class="b">${x.dr?'Down '+esc(x.dr):'Price cut'}</span>`);
+  if(x.nb)p.push('<span>New build</span>');
+  for(const f of x.f.filter(f=>/Chain free|Auction|Leasehold|Needs work|Annexe|Double garage|Shared/.test(f)))p.push(`<span class="${/Chain|Annexe|Double/.test(f)?'':'w'}">${esc(f)}</span>`);
+  return `<div class="pills">${p.slice(0,lim||9).join('')}</div>`;
+}
+const typeName=x=>/not specified|^house$/i.test(x.rt||'')?x.t:(x.rt||x.t);
+const meta=x=>`${x.b} bed${x.ba?' · '+x.ba+' bath':''} · ${esc(typeName(x))} · ${x.d.toFixed(1)} mi away`;
+
+/* filtering */
+function filt(skip){
+  const q=st.q.trim().toLowerCase();
+  let r=D.filter(x=>x.d<=st.rad&&x.b>=st.beds&&st.types.has(x.t)&&(!st.max||x.p<=st.max));
+  if(q)r=r.filter(x=>(x.a+' '+(x.ag||'')).toLowerCase().includes(q));
+  if(st.o.has('red'))r=r.filter(isRed);
+  if(st.o.has('long'))r=r.filter(x=>x.dy>=90);
+  if(st.o.has('good'))r=r.filter(x=>verdict(x).c==='g'&&!odd(x));
+  if(st.o.has('cf'))r=r.filter(x=>x.f.includes('Chain free'));
+  if(st.o.has('nonb'))r=r.filter(x=>!x.nb);
+  if(st.o.has('noauc'))r=r.filter(x=>!odd(x)&&!x.f.includes('Leasehold'));
+  if(skip)r=r.filter(x=>!passed.has(id(x))&&!stars.has(id(x)));
+  const sc=x=>odd(x)?999:(verdict(x).pc??50);
+  const SO={v:(a,b)=>sc(a)-sc(b),d:(a,b)=>a.d-b.d,p:(a,b)=>a.p-b.p,ph:(a,b)=>b.p-a.p,dy:(a,b)=>(b.dy??-1)-(a.dy??-1),n:(a,b)=>(a.dy??1e4)-(b.dy??1e4)};
+  return r.sort(SO[st.sort]||SO.v);
+}
+
+/* swipe */
+function drawSwipe(){
+  const r=filt(true),el=$('swipe');
+  if(!r.length){el.innerHTML=`<div class="done"><h2>That's the lot!</h2><p class="small">You've been through every house that matches. ${stars.size} on the shortlist.</p><button type="button" id="again">Bring back the ones we passed</button></div>`;
+    $('again').onclick=()=>{passed.clear();saveAll();render()};return}
+  const x=r[0],n=!noPh&&x.im?x.im.length:0;if(photo>=n)photo=0;
+  el.innerHTML=`<div class="deck"><article class="sc" id="card">
+   <div class="stamp yes" id="sy">ON OUR LIST</div><div class="stamp no" id="sn">NOT FOR US</div>
+   <div class="ph">${img(x,photo,1)}<div class="tl">${x.nb?'<span>New home</span>':''}${isRed(x)?'<span class="r">Reduced</span>':''}</div>${n>1?`<span class="pn">${photo+1} / ${n}</span><div class="dots">${x.im.map((_,i)=>`<i class="${i===photo?'on':''}"></i>`).join('')}</div><button class="tap l" type="button" aria-label="Previous photo" data-ph="-1"></button><button class="tap r" type="button" aria-label="Next photo" data-ph="1"></button>`:''}</div>
+   <div class="body"><div><div class="price">${gbp(x.p)}</div><div class="q">${esc(x.q||'Asking price')}</div></div>
+   <div class="ad">${esc(x.a)}</div><div class="meta">${meta(x)}</div>${pills(x)}
+   ${x.off?`<p class="small">Offer guide: open at <b>${gbp(x.off.o)}</b>, likely to settle near <b>${gbp(x.off.e)}</b></p>`:''}</div>
+  </article></div>
+  <div class="acts"><button type="button" id="bno">✕ Pass</button><button type="button" class="yes" id="byes">★ Shortlist</button><button type="button" id="binfo">Details</button></div>
+  <p class="hint">${r.length} left to look at · swipe right to shortlist, left to pass · tap either side of the photo to flick through</p>`;
+  const card=$('card');
+  card.querySelectorAll('[data-ph]').forEach(b=>b.onclick=e=>{e.stopPropagation();photo=(photo+ +b.dataset.ph+n)%n;drawSwipe()});
+  $('bno').onclick=()=>decide(x,false);$('byes').onclick=()=>decide(x,true);$('binfo').onclick=()=>openDet(x);
+  let sx=0,dx=0,down=false;
+  card.onpointerdown=e=>{if(e.target.closest('.tap'))return;down=true;sx=e.clientX;dx=0;card.classList.add('drag')};
+  card.onpointermove=e=>{if(!down)return;dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;$('sy').style.opacity=Math.max(0,dx/120);$('sn').style.opacity=Math.max(0,-dx/120)};
+  const end=()=>{if(!down)return;down=false;card.classList.remove('drag');if(dx>100)decide(x,true);else if(dx<-100)decide(x,false);else{card.style.transform='';$('sy').style.opacity=0;$('sn').style.opacity=0}};
+  card.onpointerup=end;card.onpointercancel=end;card.onpointerleave=end;
+}
+let busy=false;
+function decide(x,yes){
+  const card=$('card');if(!card||busy)return;busy=true;
+  const s=$(yes?'sy':'sn');s.style.opacity='';s.classList.add('show');
+  (yes?stars:passed).add(id(x));saveAll();photo=0;
+  setTimeout(()=>{card.style.transform=`translateX(${yes?140:-140}%) rotate(${yes?18:-18}deg)`},280);
+  setTimeout(()=>{busy=false;render()},540);
+}
+document.addEventListener('keydown',e=>{if(view!=='swipe'||document.querySelector('.sheet.open'))return;const x=filt(true)[0];if(!x)return;if(e.key==='ArrowRight')decide(x,true);if(e.key==='ArrowLeft')decide(x,false)});
+
+/* browse + shortlist */
+const gcard=x=>`<button type="button" class="gc${stars.has(id(x))?' st':''}" data-i="${D.indexOf(x)}"><div class="ph">${img(x)}<div class="tl">${stars.has(id(x))?'<span class="r">★ Shortlisted</span>':''}${x.nb?'<span>New home</span>':''}</div>${!noPh&&x.im&&x.im.length>1?`<span class="pn">${x.im.length} photos</span>`:''}</div>
+  <div class="body"><div class="price">${gbp(x.p)}</div><div class="ad">${esc(x.a)}</div><div class="meta">${meta(x)}</div>${pills(x,4)}</div></button>`;
+const SORTS=[['v','Best price first'],['d','Closest first'],['p','Cheapest first'],['ph','Most expensive first'],['dy','Listed longest (most haggle room)'],['n','Newest listings']];
+function drawBrowse(){
+  const r=filt(false);
+  $('browse').innerHTML=`<div class="sortrow"><label for="sort" class="small">Sort</label><select id="sort">${SORTS.map(([v,l])=>`<option value="${v}"${st.sort===v?' selected':''}>${l}</option>`).join('')}</select></div>`+
+   (r.length?`<div class="grid">${r.slice(0,shown).map(gcard).join('')}</div>${r.length>shown?`<button class="more" id="more" type="button">Show more (${r.length-shown} left)</button>`:''}`:'<p class="empty">Nothing matches. Try a wider distance in Filters.</p>');
+  $('sort').onchange=e=>{st.sort=e.target.value;saveAll();render()};
+  if($('more'))$('more').onclick=()=>{shown+=24;drawBrowse()};
+}
+function drawStars(){
+  const r=D.filter(x=>stars.has(id(x))).sort((a,b)=>a.p-b.p);
+  $('stars').innerHTML=r.length?`<p class="small" style="padding-top:14px">Cheapest first. Tap one to see sold prices nearby and what to offer.</p><div class="grid">${r.map(gcard).join('')}</div>`:'<div class="done"><h2>Nothing here yet</h2><p class="small">Swipe right (or press ★) on houses you like and they land here, ready to compare.</p></div>';
+}
+
+/* map */
+function drawMap(){
+  const s=$('msvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const R=Math.min(W,H)/2-14,cx=W/2,cy=H/2,sc=R/6.5;
+  const xy=x=>[cx+(x.ln-C.ln)*Math.cos(C.la*Math.PI/180)*69.17*sc,cy-(x.la-C.la)*69.05*sc];
+  let g='';
+  for(let m=1;m<=6;m++){g+=`<circle cx="${cx}" cy="${cy}" r="${m*sc}" fill="none" stroke="var(--line)"/>`;if(m%2===0||W>420)g+=`<text x="${cx+4}" y="${cy-m*sc-4}" font-size="12" fill="var(--mute)">${m} mi</text>`}
+  g+=`<circle cx="${cx}" cy="${cy}" r="${st.rad*sc}" fill="var(--brick)" fill-opacity=".07" stroke="var(--brick)" stroke-width="2.5"/>`;
+  for(const x of filt(false)){const [px,py]=xy(x),v=verdict(x).c,on=stars.has(id(x));
+    g+=`<circle class="h" data-i="${D.indexOf(x)}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${on?8:6}" fill="${on?'var(--brick)':v==='g'?'var(--good)':v==='w'?'var(--warn)':'var(--slate)'}" stroke="var(--card)" stroke-width="1.5"><title>${esc(x.a)} ${gbp(x.p)}</title></circle>`}
+  const places=[['Hoyland',53.4985,-1.443],['Barnsley',53.5526,-1.4797],['Wombwell',53.5196,-1.3986],['Chapeltown',53.4626,-1.4669],['Penistone',53.5253,-1.629],['Wath',53.5019,-1.3459],['Elsecar',53.4936,-1.4214],['Birdwell',53.5145,-1.4775],['Rotherham',53.4302,-1.3568]];
+  for(const [n,la,ln] of places){const [px,py]=xy({la,ln});if(Math.hypot(px-cx,py-cy)<R&&(W>420||!/Elsecar|Birdwell/.test(n)))g+=`<text x="${px+7}" y="${py+4}" font-size="13" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="3" pointer-events="none">${n}</text>`}
+  s.innerHTML=g;
+}
+$('msvg').onclick=e=>{const c=e.target.closest('[data-i]');if(c)openDet(D[+c.dataset.i])};
+const mapRO=new ResizeObserver(()=>{if(view==='map'&&D.length)drawMap()});mapRO.observe($('msvg'));
+
+/* details */
+function openDet(x){
+  const v=verdict(x),on=stars.has(id(x)),n=!noPh&&x.im?x.im.length:0;
+  $('detin').innerHTML=`<div class="shd"><h2 id="dtitle">${gbp(x.p)}</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="gal" id="gal">${n?x.im.map((u,i)=>`<div class="ph">${img(x,i,i<2)}</div>`).join(''):`<div class="ph">${house(x)}</div>`}</div>
+  ${n>1?`<div class="galnav"><button type="button" data-g="-1" aria-label="Previous photo">‹</button><span id="gi">1 / ${n}</span><button type="button" data-g="1" aria-label="Next photo">›</button></div>`:''}
+  <div class="sec">
+   <div><div class="q">${esc(x.q||'Asking price')}</div><div style="font-weight:600;font-size:18px">${esc(x.a)}</div><div class="small">${meta(x)}</div></div>
+   ${pills(x)}
+   <div class="box"><h3>${esc(v.s)}</h3><p class="small">${esc(v.l)}</p>
+    ${x.sc&&!odd(x)?`<ul class="sold">${x.sc.ex.map(s=>`<li><span>${esc(s.a)} · ${s.b} bed · ${s.mi} mi · sold ${esc(s.d)}</span><b>${gbp(s.p)}</b></li>`).join('')}</ul>`:''}
+    ${x.psf?`<p class="small" style="margin-top:6px">£${x.psf} per sq ft (${x.sq.toLocaleString('en-GB')} sq ft) vs £${x.apsf} typical nearby.</p>`:''}</div>
+   ${x.off?`<div class="box offer"><h3>What we could offer</h3><div class="nums"><div><b>${gbp(x.off.o)}</b><span>open with</span></div><div><b>${gbp(x.off.e)}</b><span>likely to settle near</span></div></div><p class="small">Why: ${esc(x.off.w.join('; '))}. A rule of thumb, not advice. Ask the agent how much interest there's been and why they're selling.</p></div>`:`<div class="box"><h3>Offer guide</h3><p class="small">No suggestion for auctions or part-shares. Read the listing's terms first.</p></div>`}
+   <div class="box"><dl class="f">
+    <dt>Listed</dt><dd>${esc(age(x))}${x.ls?' (since '+fd(x.ls)+')':''}</dd>
+    ${x.rd?`<dt>Price cut</dt><dd>${x.dr?esc(x.dr)+(x.dp?' ('+esc(x.dp)+'%)':'')+' on ':'On '}${fd(x.rd)}</dd>`:''}
+    ${x.sq&&!x.psf?`<dt>Size</dt><dd>${x.sq.toLocaleString('en-GB')} sq ft</dd>`:''}
+    ${x.f.length?`<dt>Mentions</dt><dd>${esc(x.f.join(', '))}</dd>`:''}
+    <dt>Agent</dt><dd>${esc(x.ag||'')}${x.ph?`<br>${esc(x.ph)}`:''}</dd></dl></div>
+   <div class="btns"><button type="button" class="${on?'':'pri'}" id="dstar">${on?'★ Take off shortlist':'★ Add to shortlist'}</button>${x.ph?`<a href="tel:${esc(x.ph.replace(/\s/g,''))}">Call the agent</a>`:''}</div>
+   <div><p class="small" style="margin-bottom:6px">Full listing (floor plan, description, every photo):</p><div class="btns">${x.l.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.src)} ↗</a>`).join('')}</div></div>
+  </div>`;
+  $('det').classList.add('open');
+  $('dstar').onclick=()=>{on?stars.delete(id(x)):stars.add(id(x));passed.delete(id(x));saveAll();render();openDet(x)};
+  const gal=$('gal');
+  $('detin').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gal.scrollBy({left:gal.clientWidth*b.dataset.g,behavior:'smooth'}));
+  gal.onscroll=()=>{if($('gi'))$('gi').textContent=`${Math.round(gal.scrollLeft/gal.clientWidth)+1} / ${n}`};
+}
+const closeAll=()=>document.querySelectorAll('.sheet.open').forEach(s=>s.classList.remove('open'));
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('sheet'))closeAll();const g=e.target.closest('.gc');if(g)openDet(D[+g.dataset.i])});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+
+/* filters */
+const chips=(el,items,on,click)=>{el.innerHTML=items.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${on(v)}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){click(b.dataset.v);shown=24;saveAll();render()}}};
+const PR=[0,250000,300000,350000,400000,450000,500000,600000,750000];
+$('maxp').innerHTML=PR.map(p=>`<option value="${p}">${p?'Up to '+k(p):'No limit'}</option>`).join('');
+function drawFilters(){
+  chips($('fbeds'),[['4','4+'],['5','5+'],['6','6+']],v=>+v===st.beds,v=>st.beds=+v);
+  chips($('ftypes'),['Detached','Semi-detached','Terraced / townhouse','Bungalow'].map(t=>[t,t]),v=>st.types.has(v),v=>{st.types.has(v)?st.types.delete(v):st.types.add(v)});
+  chips($('fopts'),[['good','Good price'],['red','Price cut'],['long','Listed 3+ months'],['cf','Chain free'],['nonb','No new builds'],['noauc','No auctions or leasehold']],v=>st.o.has(v),v=>{st.o.has(v)?st.o.delete(v):st.o.add(v)});
+  $('radv').textContent=st.rad;$('rad').value=st.rad;$('maxp').value=st.max;if(document.activeElement!==$('q'))$('q').value=st.q;
+}
+$('rad').oninput=e=>{st.rad=+e.target.value;shown=24;saveAll();render()};
+$('maxp').onchange=e=>{st.max=+e.target.value;shown=24;saveAll();render()};
+$('q').oninput=e=>{st.q=e.target.value;shown=24;saveAll();render()};
+$('reset').onclick=()=>{st=Object.assign({},DEF,{types:new Set(DEF.types),o:new Set()});saveAll();render()};
+$('openF').onclick=()=>$('filt').classList.add('open');
+$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;view=b.dataset.v;render();window.scrollTo(0,0)};
+
+function render(){
+  drawFilters();
+  const n=filt(false).length;
+  $('count').textContent=`${n} houses · ${st.rad} mi`;$('showN').textContent=`Show ${n} houses`;$('nstar').textContent=stars.size;
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.v===view);
+  for(const v of ['swipe','browse','stars','map'])$(v).hidden=v!==view;
+  ({swipe:drawSwipe,browse:drawBrowse,stars:drawStars,map:drawMap})[view]();
+  $('phnote').hidden=!noPh||view==='map';
+}
+$('swipe').innerHTML='<p class="empty">Fetching houses…</p>';
+fetch('listings.json').then(r=>r.json()).then(j=>{D=j;render()}).catch(()=>{$('swipe').innerHTML='<p class="empty">Couldn\'t load the houses. Try reloading the page.</p>'});
+}
+</script>
+</body>
+</html>
